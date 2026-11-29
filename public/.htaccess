@@ -17,10 +17,23 @@ DirectoryIndex index.html
   # "/" → default locale (Arabic)
   RewriteRule ^$ /ar/ [L,R=301]
 
-  # Add trailing slash to extension-less paths that map to a directory (/ar/about → /ar/about/)
+  # Add trailing slash to extension-less paths that map to a directory (/ar/about → /ar/about/, /admin → /admin/)
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteCond %{REQUEST_URI} !/$
   RewriteRule ^(.*)$ /$1/ [L,R=301]
+
+  # Articles published in the CMS after the last build have no folder yet:
+  # serve the client-rendered article page, which loads the article from Supabase by its slug.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(ar|en)/articles/([a-z0-9-]+)/?$ /$1/articles/view/index.html [L]
+</IfModule>
+
+# The CMS dashboard is private: keep it out of search engines and never cache it in proxies
+SetEnvIf Request_URI "^/admin(/|$)" CMS_ADMIN
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow" env=CMS_ADMIN
+  Header always set Cache-Control "no-store" env=CMS_ADMIN
 </IfModule>
 
 ErrorDocument 404 /404.html

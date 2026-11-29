@@ -172,6 +172,7 @@ export function articlesIndexSchema(lang: Locale, title: string, description: st
 /** Article detail: MedicalWebPage whose main entity is the Article. */
 export function articleSchema(article: Article, lang: Locale): JsonLdNode {
   const url = absoluteUrl(localizedPath(lang, articlePath(article.slug)));
+  const section = article.categoryLabel?.[lang] || articleCategories[article.category]?.[lang] || '';
   return {
     '@context': 'https://schema.org',
     '@type': 'MedicalWebPage',
@@ -182,7 +183,7 @@ export function articleSchema(article: Article, lang: Locale): JsonLdNode {
     inLanguage: lang,
     lastReviewed: article.updatedAt,
     reviewedBy: { '@id': PHYSICIAN_ID },
-    about: { '@type': 'MedicalCondition', name: articleCategories[article.category][lang] },
+    ...(section ? { about: { '@type': 'MedicalCondition', name: section } } : {}),
     mainEntity: {
       '@type': 'Article',
       headline: article.title[lang],
@@ -191,7 +192,7 @@ export function articleSchema(article: Article, lang: Locale): JsonLdNode {
       datePublished: article.publishedAt,
       dateModified: article.updatedAt,
       inLanguage: lang,
-      articleSection: articleCategories[article.category][lang],
+      ...(section ? { articleSection: section } : {}),
       author: { '@type': 'Person', name: doctor.name[lang], jobTitle: doctor.title[lang], url: absoluteUrl(localizedPath(lang, routes.about)) },
       publisher: { '@id': PHYSICIAN_ID },
       mainEntityOfPage: url,

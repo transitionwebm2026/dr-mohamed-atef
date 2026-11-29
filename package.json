@@ -5,17 +5,22 @@
   "description": "Bilingual (Arabic/English) website for Dr. Mohamed Atef — Consultant of General & Laparoscopic Surgery.",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/cms-snapshot.mjs",
     "build": "next build",
     "postbuild": "node scripts/fix-segment-prefetch.mjs out",
     "start": "npx serve@14 out",
+    "cms:snapshot": "node scripts/cms-snapshot.mjs",
+    "cms:clear": "node scripts/cms-snapshot.mjs --clear",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
     "framer-motion": "14.14.0",
     "lucide-react": "1.80.0",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sonner": "2.0.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { locales } from '@/i18n/config';
-import { articles } from '@/data/articles';
+import { buildArticles } from '@/lib/cms/build-content';
 import { absoluteUrl, articlePath, languageAlternates, localizedPath, routes } from '@/lib/routes';
 
 export const dynamic = 'force-static';
@@ -23,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: routes.videos, priority: 0.7, changeFrequency: 'weekly' },
     { path: routes.articles, priority: 0.8, changeFrequency: 'weekly' },
     { path: routes.contact, priority: 0.9, changeFrequency: 'yearly' },
-    ...articles.map((a) => ({
+    ...buildArticles().map((a) => ({
       path: articlePath(a.slug),
       priority: 0.6,
       changeFrequency: 'monthly' as const,

@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* The CMS dashboard has its own stylesheet (src/app/admin/admin.css) — keep its classes out of the site's CSS */
+@source not "./admin";
+@source not "../components/admin";
+
 /* ─── Design tokens ─────────────────────────────────────────────── */
 @theme inline {
   --font-sans: var(--font-almarai), ui-sans-serif, system-ui, 'Segoe UI', Tahoma, sans-serif;

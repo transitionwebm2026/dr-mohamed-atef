@@ -1,15 +1,18 @@
+'use client';
+
 import type { ComponentType, SVGProps } from 'react';
-import { activeSocials, siteConfig, type SocialNetwork } from '@/config/site';
+import type { SocialNetwork } from '@/config/site';
+import { useContact } from '@/lib/cms/hooks';
 import { cn } from '@/lib/utils';
-import { FacebookIcon, InstagramIcon, TikTokIcon, YouTubeIcon } from './BrandIcons';
+import { FacebookIcon, InstagramIcon, LinkedInIcon, TikTokIcon, YouTubeIcon } from './BrandIcons';
 
 const icons: Record<SocialNetwork, ComponentType<SVGProps<SVGSVGElement>>> = {
   facebook: FacebookIcon,
   instagram: InstagramIcon,
   youtube: YouTubeIcon,
   tiktok: TikTokIcon,
+  linkedin: LinkedInIcon,
 };
-
 
 interface SocialLinksProps {
   labels: Record<SocialNetwork, string>;
@@ -17,15 +20,19 @@ interface SocialLinksProps {
   className?: string;
 }
 
+/** Social profiles — live from the CMS (site_globals), else src/config/site.ts. Empty URLs are hidden. */
 export function SocialLinks({ labels, variant = 'footer', className }: SocialLinksProps) {
+  const { socials } = useContact();
+  if (socials.length === 0) return null;
+
   return (
     <ul className={cn('flex items-center gap-2', className)}>
-      {activeSocials.map((network) => {
+      {socials.map(({ network, url }) => {
         const Icon = icons[network];
         return (
           <li key={network}>
             <a
-              href={siteConfig.social[network]}
+              href={url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={labels[network]}

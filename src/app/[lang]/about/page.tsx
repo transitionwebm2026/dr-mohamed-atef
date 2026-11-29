@@ -2,10 +2,14 @@ import type { Metadata } from 'next';
 import { CalendarCheck } from 'lucide-react';
 import { resolveLocale, type LangParams } from '@/i18n/server';
 import { getDictionary } from '@/dictionaries';
-import { heroImages } from '@/data/media';
+import { videoChannel } from '@/config/site';
+import { doctorPortrait, heroImages } from '@/data/media';
 import { aboutStats } from '@/data/doctor';
+import { departments } from '@/data/services';
+import { promoVideo } from '@/data/videos';
 import { buildPageMetadata } from '@/lib/seo';
 import { buildBreadcrumbs } from '@/lib/breadcrumbs';
+import { departmentView, videoView } from '@/lib/cms/views';
 import { localizedPath, routes } from '@/lib/routes';
 import { UnifiedHero } from '@/components/shared/UnifiedHero';
 import { JsonLd } from '@/components/shared/JsonLd';
@@ -33,11 +37,13 @@ export default async function AboutPage({ params }: LangParams) {
   const dict = getDictionary(lang);
   const hero = dict.hero.about;
   const crumbs = buildBreadcrumbs(lang, dict, [{ label: dict.nav.about, path: routes.about }]);
+  const servicesHref = localizedPath(lang, routes.services);
 
   return (
     <>
       <UnifiedHero
         lang={lang}
+        cms="hero_about"
         image={heroImages.about}
         title={hero.title}
         accent={hero.accent}
@@ -50,22 +56,32 @@ export default async function AboutPage({ params }: LangParams) {
             href: `${localizedPath(lang, routes.contact)}#booking`,
             icon: <CalendarCheck aria-hidden="true" className="size-5" />,
           },
-          { label: dict.common.ourServices, href: localizedPath(lang, routes.services) },
+          { label: dict.common.ourServices, href: servicesHref },
         ]}
       />
-      <DoctorWord dict={dict} />
+      <DoctorWord lang={lang} copy={dict.about.word} portrait={doctorPortrait} />
       <CareerTimeline lang={lang} dict={dict} />
-      <PromoVideo lang={lang} dict={dict} />
-      <Expertise lang={lang} dict={dict} />
+      <PromoVideo
+        title={dict.about.promo.title}
+        video={videoView(promoVideo, lang, 'horizontal')}
+        channelHref={videoChannel}
+        labels={{ play: dict.common.playVideo, fallback: dict.common.openOnYoutube }}
+      />
+      <Expertise
+        copy={dict.about.expertise}
+        servicesHref={servicesHref}
+        departments={departments.map((d) => ({ ...departmentView(d, lang), groups: [] }))}
+      />
       <Certifications lang={lang} dict={dict} />
       <StatsSection
         lang={lang}
         stats={aboutStats}
         variant="cards"
+        cms="about_achievements"
         title={dict.about.achievements.title}
         description={dict.about.achievements.description}
       />
-      <PageCtaBanner lang={lang} dict={dict} copy={dict.about.cta} />
+      <PageCtaBanner lang={lang} dict={dict} copy={dict.about.cta} page="about" />
       <JsonLd data={crumbs.schema} />
     </>
   );

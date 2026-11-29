@@ -6,9 +6,12 @@ import { isLocale, localeMeta, locales } from '@/i18n/config';
 import { getDictionary } from '@/dictionaries';
 import { siteConfig } from '@/config/site';
 import { siteSchema } from '@/lib/schema';
+import { CmsProvider } from '@/lib/cms/CmsProvider';
+import { clinics } from '@/data/clinics';
+import { departments } from '@/data/services';
 import { MotionProvider } from '@/components/shared/MotionProvider';
 import { Navbar, type NavbarLabels } from '@/components/shared/Navbar';
-import { Footer } from '@/components/shared/Footer';
+import { Footer, type FooterCopy } from '@/components/shared/Footer';
 import { FloatingActions } from '@/components/shared/FloatingActions';
 import { JsonLd } from '@/components/shared/JsonLd';
 import { PageTransition } from '@/components/shared/PageTransition';
@@ -109,6 +112,23 @@ export default async function LocaleLayout({
   // Names shown on the page-transition curtain
   const destinations = navOrder.map((key) => ({ path: localizedPath(lang, routes[key]), label: dict.nav[key] }));
 
+  // Footer: only the strings it needs (it is a client component — the CMS can update it live)
+  const footerCopy: FooterCopy = {
+    siteName: dict.meta.siteName,
+    logoTagline: dict.nav.logoTagline,
+    tagline: dict.footer.tagline,
+    quickLinks: dict.footer.quickLinks,
+    specialties: dict.footer.specialties,
+    contact: dict.footer.contact,
+    rights: dict.footer.rights,
+    disclaimer: dict.footer.disclaimer,
+    credit: dict.footer.credit,
+    whatsapp: dict.common.whatsapp,
+    callUs: dict.common.callUs,
+    whatsappGreeting: dict.floating.whatsappGreeting,
+    social: dict.common.social,
+  };
+
   return (
     // data-scroll-behavior="smooth": Next disables CSS smooth scrolling during route changes, so a new
     // page opens instantly at the top (in-page anchors like /services/#faq still scroll smoothly).
@@ -120,22 +140,32 @@ export default async function LocaleLayout({
         >
           {dict.common.skipToContent}
         </a>
-        <MotionProvider>
-          <Navbar lang={lang} labels={navLabels} />
-          {/* overflow-x-clip: 3D entrances (rotateX/Y in perspective) project past the edges before
-              they settle — clip them here so the page never scrolls sideways. `clip` keeps sticky working. */}
-          <main id="main" className="overflow-x-clip">
-            {children}
-          </main>
-          <Footer lang={lang} dict={dict} />
-          <PageTransition lang={lang} destinations={destinations} />
-          <GlassDefs />
-        </MotionProvider>
-        <FloatingActions
-          whatsappLabel={dict.floating.whatsapp}
-          callLabel={dict.floating.call}
-          greeting={dict.floating.whatsappGreeting}
-        />
+        {/* Live CMS content: renders the built-in copy first, then hydrates from Supabase */}
+        <CmsProvider lang={lang}>
+          <MotionProvider>
+            <Navbar lang={lang} labels={navLabels} />
+            {/* overflow-x-clip: 3D entrances (rotateX/Y in perspective) project past the edges before
+                they settle — clip them here so the page never scrolls sideways. `clip` keeps sticky working. */}
+            <main id="main" className="overflow-x-clip">
+              {children}
+            </main>
+            <Footer
+              lang={lang}
+              year={new Date().getFullYear()}
+              copy={footerCopy}
+              quickLinks={navOrder.map((key) => ({ label: dict.nav[key], href: localizedPath(lang, routes[key]) }))}
+              serviceLinks={departments.map((d) => ({ label: d.title[lang], href: `${localizedPath(lang, routes.services)}#${d.id}` }))}
+              clinics={clinics.map((c) => ({ id: c.id, name: c.name[lang], address: c.address[lang], hours: c.hours[lang] }))}
+            />
+            <PageTransition lang={lang} destinations={destinations} />
+            <GlassDefs />
+          </MotionProvider>
+          <FloatingActions
+            whatsappLabel={dict.floating.whatsapp}
+            callLabel={dict.floating.call}
+            greeting={dict.floating.whatsappGreeting}
+          />
+        </CmsProvider>
         <JsonLd data={siteSchema(lang)} />
       </body>
     </html>

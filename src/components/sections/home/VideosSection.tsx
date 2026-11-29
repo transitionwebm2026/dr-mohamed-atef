@@ -1,9 +1,10 @@
-import type { Locale } from '@/i18n/config';
-import { t, type Dictionary } from '@/dictionaries';
-import { videoChannel } from '@/config/site';
-import { shortVideos } from '@/data/videos';
-import { localizedPath, routes } from '@/lib/routes';
-import { toFacadeVideo } from '@/lib/localize';
+'use client';
+
+import { t } from '@/lib/format';
+import { useLiveRows } from '@/lib/cms/hooks';
+import { useCms } from '@/lib/cms/CmsProvider';
+import { LiveText } from '@/lib/cms/LiveText';
+import { videoViewFromRow, type VideoView } from '@/lib/cms/views';
 import { cn } from '@/lib/utils';
 import { ButtonLink } from '@/components/shared/ButtonLink';
 import { GlassCard } from '@/components/shared/glass/GlassCard';
@@ -12,9 +13,27 @@ import { Reveal } from '@/components/shared/Reveal';
 import { SectionHeading } from '@/components/shared/SectionHeading';
 import { VideoFacade } from '@/components/shared/VideoFacade';
 
-export function VideosSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const copy = dict.home.videos;
-  const videos = shortVideos.slice(0, 3).map((v) => toFacadeVideo(v, lang));
+interface VideosSectionProps {
+  copy: { title: string; description: string; viewAll: string };
+  videosHref: string;
+  /** Built-in reels (first three). */
+  videos: VideoView[];
+  channelHref: string;
+  /** "Play video: {title}" / "Watch on our page: {title}" templates. */
+  labels: { play: string; fallback: string };
+}
+
+/** Three arched 9:16 reels — CMS: vertical videos flagged "عرض في الرئيسية" + page_sections "home_videos". */
+export function VideosSection({ copy, videosHref, videos: builtIn, channelHref, labels }: VideosSectionProps) {
+  const rows = useLiveRows('videos');
+  const { lang } = useCms();
+  let videos = builtIn;
+  if (rows) {
+    const vertical = rows.filter((r) => r.orientation !== 'horizontal');
+    const pool = vertical.length > 0 ? vertical : rows;
+    const featured = pool.filter((r) => r.is_featured_home);
+    videos = [...featured, ...pool.filter((r) => !r.is_featured_home)].slice(0, 3).map((r) => videoViewFromRow(r, lang));
+  }
 
   return (
     <section className="section-y bg-white">
@@ -23,11 +42,14 @@ export function VideosSection({ lang, dict }: { lang: Locale; dict: Dictionary }
         <Reveal>
           <SectionHeading
             align="split"
+            cms="home_videos"
             title={copy.title}
             description={copy.description}
             action={
-              <ButtonLink href={localizedPath(lang, routes.videos)} variant="outline">
-                {dict.common.viewAllVideos}
+              <ButtonLink href={videosHref} variant="outline">
+                <LiveText s="home_videos" f="cta_primary">
+                  {copy.viewAll}
+                </LiveText>
               </ButtonLink>
             }
           />
@@ -48,9 +70,9 @@ export function VideosSection({ lang, dict }: { lang: Locale; dict: Dictionary }
                 <VideoFacade
                   video={video}
                   orientation="portrait"
-                  playLabel={t(dict.common.playVideo, { title: video.title })}
-                  fallbackHref={videoChannel}
-                  fallbackLabel={t(dict.common.openOnYoutube, { title: video.title })}
+                  playLabel={t(labels.play, { title: video.title })}
+                  fallbackHref={channelHref}
+                  fallbackLabel={t(labels.fallback, { title: video.title })}
                   className="shadow-[0_40px_70px_-35px_rgb(58_58_56/0.6)]"
                   sizes="(min-width: 768px) 30vw, 19rem"
                 />

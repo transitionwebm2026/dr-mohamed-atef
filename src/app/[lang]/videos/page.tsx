@@ -1,21 +1,21 @@
 import type { Metadata } from 'next';
 import { CalendarCheck } from 'lucide-react';
 import { resolveLocale, type LangParams } from '@/i18n/server';
-import { getDictionary, t } from '@/dictionaries';
+import { getDictionary } from '@/dictionaries';
 import { videoChannel } from '@/config/site';
 import { heroImages } from '@/data/media';
 import { departmentFilters } from '@/data/services';
 import { shortVideos } from '@/data/videos';
 import { buildPageMetadata } from '@/lib/seo';
 import { buildBreadcrumbs } from '@/lib/breadcrumbs';
-import { toFacadeVideo } from '@/lib/localize';
+import { videoView } from '@/lib/cms/views';
 import { localizedPath, routes } from '@/lib/routes';
 import { UnifiedHero } from '@/components/shared/UnifiedHero';
 import { JsonLd } from '@/components/shared/JsonLd';
 import { Reveal } from '@/components/shared/Reveal';
 import { SectionHeading } from '@/components/shared/SectionHeading';
 import { PageCtaBanner } from '@/components/sections/shared/PageCtaBanner';
-import { VideosExplorer, type ExplorerVideo } from '@/components/sections/videos/VideosExplorer';
+import { VideosExplorer } from '@/components/sections/videos/VideosExplorer';
 
 export async function generateMetadata({ params }: LangParams): Promise<Metadata> {
   const lang = await resolveLocale(params);
@@ -34,20 +34,12 @@ export default async function VideosPage({ params }: LangParams) {
   const hero = dict.hero.videos;
   const copy = dict.videos.grid;
   const crumbs = buildBreadcrumbs(lang, dict, [{ label: dict.nav.videos, path: routes.videos }]);
-  const videos: ExplorerVideo[] = shortVideos.map((v) => {
-    const video = toFacadeVideo(v, lang);
-    return {
-      video,
-      categoryKey: v.category ?? '',
-      playLabel: t(dict.common.playVideo, { title: video.title }),
-      fallbackLabel: t(dict.common.openOnYoutube, { title: video.title }),
-    };
-  });
 
   return (
     <>
       <UnifiedHero
         lang={lang}
+        cms="hero_videos"
         image={heroImages.videos}
         title={hero.title}
         accent={hero.accent}
@@ -67,20 +59,26 @@ export default async function VideosPage({ params }: LangParams) {
       <section className="section-y bg-white">
         <div className="container-x">
           <Reveal>
-            <SectionHeading align="split" title={copy.title} description={copy.description} />
+            <SectionHeading align="split" cms="videos_grid" title={copy.title} description={copy.description} />
           </Reveal>
           <Reveal className="mt-10" delay={0.08}>
             <VideosExplorer
-              videos={videos}
+              videos={shortVideos.map((v) => videoView(v, lang))}
               categories={departmentFilters(lang)}
               fallbackHref={videoChannel}
-              labels={{ all: copy.all, filter: copy.filterLabel, empty: copy.empty }}
+              labels={{
+                all: copy.all,
+                filter: copy.filterLabel,
+                empty: copy.empty,
+                play: dict.common.playVideo,
+                fallback: dict.common.openOnYoutube,
+              }}
             />
           </Reveal>
         </div>
       </section>
 
-      <PageCtaBanner lang={lang} dict={dict} copy={dict.videos.cta} />
+      <PageCtaBanner lang={lang} dict={dict} copy={dict.videos.cta} page="videos" />
       <JsonLd data={crumbs.schema} />
     </>
   );

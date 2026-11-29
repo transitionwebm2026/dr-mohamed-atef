@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { CalendarCheck } from 'lucide-react';
 import { resolveLocale, type LangParams } from '@/i18n/server';
-import { getDictionary, t } from '@/dictionaries';
+import { getDictionary } from '@/dictionaries';
 import { heroImages } from '@/data/media';
 import { reviews } from '@/data/reviews';
 import { buildPageMetadata } from '@/lib/seo';
@@ -39,6 +39,7 @@ export default async function ReviewsPage({ params }: LangParams) {
     <>
       <UnifiedHero
         lang={lang}
+        cms="hero_reviews"
         image={heroImages.reviews}
         title={hero.title}
         accent={hero.accent}
@@ -61,21 +62,15 @@ export default async function ReviewsPage({ params }: LangParams) {
 
         <div className="container-x">
           <Reveal>
-            <SectionHeading align="split" tone="dark" title={copy.title} description={copy.description} />
+            <SectionHeading align="split" tone="dark" cms="reviews_grid" title={copy.title} description={copy.description} />
           </Reveal>
           <div className="mt-16 lg:mt-24">
-            <GlassReviewWall
-              reviews={items}
-              labels={{
-                verified: dict.common.verifiedPatient,
-                ratings: items.map((r) => t(dict.common.rating, { n: r.rating })),
-              }}
-            />
+            <GlassReviewWall reviews={items} labels={{ verified: dict.common.verifiedPatient, rating: dict.common.rating }} />
           </div>
         </div>
       </section>
 
-      <PageCtaBanner lang={lang} dict={dict} copy={dict.reviews.cta} />
+      <PageCtaBanner lang={lang} dict={dict} copy={dict.reviews.cta} page="reviews" />
       <JsonLd data={crumbs.schema} />
     </>
   );

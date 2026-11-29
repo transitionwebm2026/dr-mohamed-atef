@@ -10,6 +10,7 @@ const social = {
   instagram: 'https://www.instagram.com/',
   youtube: '',
   tiktok: 'https://www.tiktok.com/',
+  linkedin: '',
 };
 
 export type SocialNetwork = keyof typeof social;

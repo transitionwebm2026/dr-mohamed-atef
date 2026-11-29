@@ -92,6 +92,7 @@ export const en: Dictionary = {
       instagram: 'Instagram',
       youtube: 'YouTube',
       tiktok: 'TikTok',
+      linkedin: 'LinkedIn',
     },
   },
 
@@ -399,6 +400,8 @@ export const en: Dictionary = {
         'This content is for educational purposes only and does not replace a direct medical consultation. Consult your doctor before making any treatment decision.',
       backToArticles: 'Back to articles',
       coverAlt: 'Illustration for the article: {title}',
+      notFound: 'We couldn’t find this article — it may have been moved or removed.',
+      loading: 'Loading the article…',
     },
     cta: {
       title: 'Read about your condition? The next step is an accurate diagnosis',

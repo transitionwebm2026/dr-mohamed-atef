@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LiveText } from '@/lib/cms/LiveText';
 import { cn } from '@/lib/utils';
 
 interface SectionHeadingProps {
@@ -16,20 +17,26 @@ interface SectionHeadingProps {
   /** Link/button shown next to the description (split) or under it. */
   action?: ReactNode;
   className?: string;
+  /** page_sections key — the CMS can replace the title and the description (subtitle). */
+  cms?: string;
 }
 
 export const headingClass = 'font-bold text-balance leading-[1.35] text-[1.85rem] sm:text-4xl lg:text-[2.85rem] ltr:tracking-tight';
 
 export function SectionHeading({
-  title,
-  description,
+  title: titleProp,
+  description: descriptionProp,
   align = 'center',
   tone = 'light',
   as: Heading = 'h2',
   id,
   action,
   className,
+  cms,
 }: SectionHeadingProps) {
+  const title = cms ? <LiveText s={cms} f="title">{titleProp}</LiveText> : titleProp;
+  const description =
+    cms && descriptionProp ? <LiveText s={cms} f="subtitle">{descriptionProp}</LiveText> : descriptionProp;
   const dark = tone === 'dark';
   const titleNode = (
     <Heading id={id} className={cn(headingClass, dark ? 'text-white' : 'text-ink')}>

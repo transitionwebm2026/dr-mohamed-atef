@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import { CalendarCheck } from 'lucide-react';
 import { resolveLocale, type LangParams } from '@/i18n/server';
+import { localeMeta } from '@/i18n/config';
 import { getDictionary } from '@/dictionaries';
 import { heroImages } from '@/data/media';
 import { serviceFaqs } from '@/data/faqs';
+import { departments } from '@/data/services';
 import { buildPageMetadata } from '@/lib/seo';
 import { buildBreadcrumbs } from '@/lib/breadcrumbs';
 import { faqSchema, servicesSchema } from '@/lib/schema';
+import { departmentView } from '@/lib/cms/views';
 import { localizedPath, routes } from '@/lib/routes';
 import { UnifiedHero } from '@/components/shared/UnifiedHero';
 import { JsonLd } from '@/components/shared/JsonLd';
@@ -33,11 +36,13 @@ export default async function ServicesPage({ params }: LangParams) {
   const hero = dict.hero.services;
   const crumbs = buildBreadcrumbs(lang, dict, [{ label: dict.nav.services, path: routes.services }]);
   const page = dict.meta.pages.services;
+  const views = departments.map((d) => departmentView(d, lang));
 
   return (
     <>
       <UnifiedHero
         lang={lang}
+        cms="hero_services"
         image={heroImages.services}
         title={hero.title}
         accent={hero.accent}
@@ -54,20 +59,27 @@ export default async function ServicesPage({ params }: LangParams) {
         ]}
       />
       <div id="specialties">
-        <SpecialtyGrid lang={lang} dict={dict} />
+        {/* The grid only needs the cards — the full tree is passed once, to the details */}
+        <SpecialtyGrid copy={dict.services.grid} departments={views.map((d) => ({ ...d, groups: [] }))} />
       </div>
-      <SpecialtyDetails lang={lang} dict={dict} />
-      <TreatmentMethod dict={dict} />
+      <SpecialtyDetails
+        copy={dict.services.detail}
+        contactHref={localizedPath(lang, routes.contact)}
+        dir={localeMeta[lang].dir}
+        departments={views}
+      />
+      <TreatmentMethod lang={lang} copy={dict.services.method} />
       <FaqSection
         id="faq"
         className="section-y bg-paper"
-        lang={lang}
-        faqs={serviceFaqs}
+        scope="services"
+        cms="services_faq"
+        faqs={serviceFaqs.map((f) => ({ id: f.id, question: f.question[lang], answer: f.answer[lang] }))}
         title={dict.services.faq.title}
         description={dict.services.faq.description}
         ask={{ label: dict.common.askOnWhatsapp, message: dict.common.askMessage }}
       />
-      <PageCtaBanner lang={lang} dict={dict} copy={dict.services.cta} />
+      <PageCtaBanner lang={lang} dict={dict} copy={dict.services.cta} page="services" />
       <JsonLd data={servicesSchema(lang, page.title, page.description)} />
       <JsonLd data={faqSchema(serviceFaqs, lang)} />
       <JsonLd data={crumbs.schema} />

@@ -1,11 +1,27 @@
+'use client';
+
+import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/dictionaries';
-import { doctorPortrait } from '@/data/media';
+import { useSection } from '@/lib/cms/hooks';
+import { plain, tx, txParagraphs } from '@/lib/cms/text';
 import { Reveal } from '@/components/shared/Reveal';
 import { SectionHeading } from '@/components/shared/SectionHeading';
 import { LogoMark } from '@/components/shared/Logo';
 
-export function DoctorWord({ dict }: { dict: Dictionary }) {
-  const copy = dict.about.word;
+interface DoctorWordProps {
+  lang: Locale;
+  copy: Dictionary['about']['word'];
+  portrait: { src: string; width: number; height: number };
+}
+
+/** A word from the doctor — CMS: page_sections "about_doctor_word" (title, body, portrait, signature). */
+export function DoctorWord({ lang, copy, portrait }: DoctorWordProps) {
+  const section = useSection('about_doctor_word');
+  const title = tx(section, 'title', lang) ?? copy.title;
+  const paragraphs = txParagraphs(section, 'body', lang) ?? copy.paragraphs;
+  const signatureName = tx(section?.extra_json, 'signature_name', lang) ?? copy.signatureName;
+  const signatureTitle = tx(section?.extra_json, 'signature_title', lang) ?? copy.signatureTitle;
+  const portraitSrc = plain(section, 'image_url') ?? portrait.src;
 
   return (
     <section className="section-y bg-white">
@@ -16,10 +32,10 @@ export function DoctorWord({ dict }: { dict: Dictionary }) {
           <div aria-hidden="true" className="arch absolute inset-0 translate-x-4 -translate-y-4 border border-gold/70 [--arch-top:40%] rtl:-translate-x-4" />
           <div className="arch relative aspect-[4/5] overflow-hidden bg-paper [--arch-top:40%]">
             <img
-              src={doctorPortrait.src}
+              src={portraitSrc}
               alt={copy.portraitAlt}
-              width={doctorPortrait.width}
-              height={doctorPortrait.height}
+              width={portrait.width}
+              height={portrait.height}
               loading="lazy"
               decoding="async"
               className="size-full object-cover"
@@ -30,18 +46,18 @@ export function DoctorWord({ dict }: { dict: Dictionary }) {
               <LogoMark className="size-8" />
             </span>
             <span className="whitespace-nowrap">
-              <span className="block text-sm font-bold">{copy.signatureName}</span>
-              <span className="block text-xs text-white/65">{copy.signatureTitle}</span>
+              <span className="block text-sm font-bold">{signatureName}</span>
+              <span className="block text-xs text-white/65">{signatureTitle}</span>
             </span>
           </div>
         </Reveal>
 
         <Reveal delay={0.12} className="lg:col-span-7">
-          <SectionHeading align="start" title={copy.title} className="max-w-none" />
+          <SectionHeading align="start" title={title} className="max-w-none" />
           <div className="mt-8 space-y-6 text-lg leading-loose text-ink-700">
-            {copy.paragraphs.map((p, i) => (
+            {paragraphs.map((p, i) => (
               <p
-                key={p.slice(0, 24)}
+                key={`${i}-${p.slice(0, 24)}`}
                 // The opening paragraph is set larger — the doctor's own voice leads
                 className={i === 0 ? 'font-display text-xl leading-[1.9] font-medium text-ink sm:text-[1.4rem]' : undefined}
               >
@@ -52,8 +68,8 @@ export function DoctorWord({ dict }: { dict: Dictionary }) {
 
           <div className="mt-10 flex items-center gap-5 border-t border-ink/15 pt-8">
             <div>
-              <p className="font-display text-2xl font-semibold text-ink sm:text-3xl">{copy.signatureName}</p>
-              <p className="mt-1 text-sm font-bold text-gold-ink">{copy.signatureTitle}</p>
+              <p className="font-display text-2xl font-semibold text-ink sm:text-3xl">{signatureName}</p>
+              <p className="mt-1 text-sm font-bold text-gold-ink">{signatureTitle}</p>
             </div>
             <svg
               aria-hidden="true"

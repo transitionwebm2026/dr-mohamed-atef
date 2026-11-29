@@ -5,10 +5,12 @@ import { ChevronLeft, Phone } from 'lucide-react';
 import type { Locale } from '@/i18n/config';
 import type { HeroImage } from '@/data/types';
 import { getDictionary } from '@/dictionaries';
-import { siteConfig } from '@/config/site';
-import { cn, telUrl } from '@/lib/utils';
+import { LiveText } from '@/lib/cms/LiveText';
+import { cn } from '@/lib/utils';
 import type { ButtonVariant } from './ButtonLink';
+import { PhoneLink } from './ContactLinks';
 import { HeroCta } from './HeroCta';
+import { HeroPicture } from './HeroPicture';
 import { SocialLinks } from './SocialLinks';
 
 export interface HeroCta {
@@ -22,16 +24,21 @@ export interface HeroCta {
 interface UnifiedHeroProps {
   lang: Locale;
   image: HeroImage;
-  title: string;
-  accent?: string;
-  subtitle: string;
+  title: ReactNode;
+  accent?: ReactNode;
+  subtitle: ReactNode;
   ctas?: HeroCta[];
-  breadcrumbs?: { label: string; href?: string }[];
+  breadcrumbs?: { label: ReactNode; href?: string }[];
   breadcrumbLabel?: string;
   /** Extra content under the subtitle (e.g. article meta). */
   children?: ReactNode;
   /** Smaller headline for long titles (article pages). */
   compact?: boolean;
+  /**
+   * page_sections key (e.g. "hero_home"). The CMS can then replace the headline (title), the gold
+   * line (subtitle), the paragraph (body), both button labels and the photo.
+   */
+  cms?: string;
 }
 
 /**
@@ -51,6 +58,7 @@ export function UnifiedHero({
   breadcrumbLabel,
   children,
   compact = false,
+  cms,
 }: UnifiedHeroProps) {
   // Social icons + phone are anchored to the bottom corner of EVERY page hero
   const dict = getDictionary(lang);
@@ -59,6 +67,14 @@ export function UnifiedHero({
     socialLabels: dict.common.social,
     callLabel: dict.common.callUs,
   };
+  const live = (field: 'title' | 'subtitle' | 'body' | 'cta_primary' | 'cta_secondary', fallback: ReactNode) =>
+    cms ? (
+      <LiveText s={cms} f={field}>
+        {fallback}
+      </LiveText>
+    ) : (
+      fallback
+    );
 
   // Responsive preload of the LCP image — only the matching source is fetched.
   preload(image.mobile, { as: 'image', type: 'image/webp', fetchPriority: 'high', media: '(max-width: 767px)' });
@@ -66,20 +82,7 @@ export function UnifiedHero({
 
   return (
     <section className="relative isolate flex min-h-[85svh] overflow-hidden bg-ink text-white lg:min-h-svh">
-      <picture>
-        <source media="(max-width: 767px)" srcSet={image.mobile} type="image/webp" width={828} height={1300} />
-        <img
-          src={image.desktop}
-          alt={image.alt[lang]}
-          width={2560}
-          height={1080}
-          fetchPriority="high"
-          loading="eager"
-          decoding="async"
-          // lg+: nudge the (centred) subject ~5% away from the copy side so the face stays clear
-          className="absolute inset-0 -z-20 size-full object-cover object-[50%_18%] md:object-[50%_22%] lg:ltr:object-[45%_22%] lg:rtl:object-[55%_22%]"
-        />
-      </picture>
+      <HeroPicture cms={cms} desktop={image.desktop} mobile={image.mobile} alt={image.alt[lang]} />
 
       {/* Overall tonal veil keeps the clinical backdrop on-brand */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink/25" />
@@ -110,7 +113,7 @@ export function UnifiedHero({
             <nav aria-label={breadcrumbLabel} className="mb-6 animate-hero-in">
               <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/70">
                 {breadcrumbs.map((crumb, i) => (
-                  <li key={`${crumb.label}-${i}`} className="flex items-center gap-1.5">
+                  <li key={crumb.href ?? `crumb-${i}`} className="flex items-center gap-1.5">
                     {crumb.href ? (
                       <Link href={crumb.href} className="transition-colors hover:text-gold">
                         {crumb.label}
@@ -137,17 +140,17 @@ export function UnifiedHero({
                 : 'text-[2.5rem] leading-[1.25] sm:text-5xl xl:text-[3.4rem]',
             )}
           >
-            <span className="block">{title}</span>
+            <span className="block">{live('title', title)}</span>
             {accent ? (
               <span className="mt-4 flex items-center gap-3 text-[0.42em] leading-snug font-semibold text-gold">
                 <span aria-hidden="true" className="h-[1.5px] w-8 shrink-0 rounded-full bg-gold" />
-                {accent}
+                {live('subtitle', accent)}
               </span>
             ) : null}
           </h1>
 
           <p className="mt-6 max-w-lg animate-hero-in text-base leading-loose text-white/80 [animation-delay:160ms] sm:text-lg">
-            {subtitle}
+            {live('body', subtitle)}
           </p>
 
           {children ? <div className="mt-6 animate-hero-in [animation-delay:200ms]">{children}</div> : null}
@@ -164,7 +167,7 @@ export function UnifiedHero({
                   tone={i === 0 && cta.variant !== 'whatsapp' ? 'disc' : 'ring'}
                   accent={cta.variant === 'whatsapp' ? 'whatsapp' : 'white'}
                 >
-                  {cta.label}
+                  {i < 2 ? live(i === 0 ? 'cta_primary' : 'cta_secondary', cta.label) : cta.label}
                 </HeroCta>
               ))}
             </div>
@@ -172,25 +175,21 @@ export function UnifiedHero({
         </div>
       </div>
 
-      {anchor ? (
-        <div className="absolute inset-x-0 bottom-0 z-10">
-          <div className="container-x flex animate-hero-in items-center gap-3 pb-7 [animation-delay:320ms] sm:gap-4">
-            <span className="hidden text-xs font-bold text-white/70 md:inline">{anchor.followLabel}</span>
-            <SocialLinks labels={anchor.socialLabels} variant="hero" />
-            <span aria-hidden="true" className="hidden h-6 w-px bg-white/25 sm:block" />
-            <a
-              href={telUrl()}
-              aria-label={`${anchor.callLabel}: ${siteConfig.phone.display}`}
-              className="group inline-flex h-10 shrink-0 items-center gap-2.5 rounded-full bg-white/10 ps-1 pe-4 text-sm font-bold text-white ring-1 ring-white/20 backdrop-blur-md transition-colors ring-inset hover:bg-white/20"
-            >
-              <span className="grid size-8 place-items-center rounded-full bg-gold text-ink transition-transform duration-500 group-hover:rotate-12">
-                <Phone aria-hidden="true" className="size-4" />
-              </span>
-              <span dir="ltr" className="whitespace-nowrap">{siteConfig.phone.display}</span>
-            </a>
-          </div>
+      <div className="absolute inset-x-0 bottom-0 z-10">
+        <div className="container-x flex animate-hero-in items-center gap-3 pb-7 [animation-delay:320ms] sm:gap-4">
+          <span className="hidden text-xs font-bold text-white/70 md:inline">{anchor.followLabel}</span>
+          <SocialLinks labels={anchor.socialLabels} variant="hero" />
+          <span aria-hidden="true" className="hidden h-6 w-px bg-white/25 sm:block" />
+          <PhoneLink
+            label={anchor.callLabel}
+            className="group inline-flex h-10 shrink-0 items-center gap-2.5 rounded-full bg-white/10 ps-1 pe-4 text-sm font-bold text-white ring-1 ring-white/20 backdrop-blur-md transition-colors ring-inset hover:bg-white/20"
+          >
+            <span className="grid size-8 place-items-center rounded-full bg-gold text-ink transition-transform duration-500 group-hover:rotate-12">
+              <Phone aria-hidden="true" className="size-4" />
+            </span>
+          </PhoneLink>
         </div>
-      ) : null}
+      </div>
     </section>
   );
 }

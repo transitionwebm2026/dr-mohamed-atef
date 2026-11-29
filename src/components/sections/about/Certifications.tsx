@@ -15,10 +15,11 @@ export function Certifications({ lang, dict }: { lang: Locale; dict: Dictionary 
       <GlassStage tone="dark" layout="a" />
       <div className="container-x">
         <Reveal>
-          <SectionHeading align="split" tone="dark" title={copy.title} description={copy.description} />
+          <SectionHeading align="split" tone="dark" cms="about_certifications" title={copy.title} description={copy.description} />
         </Reveal>
         <div className="mt-12 lg:mt-16">
           <CertCarousel
+            cms="about_certifications"
             dir={localeMeta[lang].dir}
             labels={{ previous: copy.previous, next: copy.next, region: copy.region }}
             items={certifications.map((c) => ({

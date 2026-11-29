@@ -1,5 +1,8 @@
+'use client';
+
 import { Phone } from 'lucide-react';
-import { cn, telUrl, whatsappUrl } from '@/lib/utils';
+import { useContact } from '@/lib/cms/hooks';
+import { cn } from '@/lib/utils';
 import { WhatsAppIcon } from './BrandIcons';
 
 interface FloatingActionsProps {
@@ -11,12 +14,14 @@ interface FloatingActionsProps {
 const tooltip =
   'pointer-events-none absolute end-full top-1/2 me-3 -translate-y-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-white opacity-0 shadow-lg transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100';
 
-/** Persistent quick actions (WhatsApp + direct call) visible on every page. */
+/** Persistent quick actions (WhatsApp + direct call) visible on every page — numbers follow the CMS. */
 export function FloatingActions({ whatsappLabel, callLabel, greeting }: FloatingActionsProps) {
+  const contact = useContact();
+
   return (
     <div className="fixed end-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-center gap-3 sm:end-6 sm:bottom-6">
       <a
-        href={telUrl()}
+        href={contact.phoneHref}
         aria-label={callLabel}
         className={cn(
           'group relative grid size-13 place-items-center rounded-full border border-gold/40 bg-ink text-gold shadow-[0_12px_30px_-10px_rgb(38_38_36/0.55)] transition duration-300 hover:-translate-y-0.5 hover:bg-ink-800',
@@ -26,7 +31,7 @@ export function FloatingActions({ whatsappLabel, callLabel, greeting }: Floating
         <span className={tooltip}>{callLabel}</span>
       </a>
       <a
-        href={whatsappUrl(greeting)}
+        href={contact.whatsappUrl(contact.greeting(greeting))}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={whatsappLabel}

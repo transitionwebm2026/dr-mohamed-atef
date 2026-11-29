@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { m, useMotionValue, useSpring } from 'framer-motion';
+import { useContact } from '@/lib/cms/hooks';
+import { WHATSAPP_HREF_PREFIX } from '@/lib/cms/text';
 import { cn } from '@/lib/utils';
 import { KnobArrow } from './ButtonLink';
 
@@ -26,7 +28,11 @@ const SPRING = { stiffness: 220, damping: 18, mass: 0.5 };
 const EASE = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
 
 /** Hero call-to-action — deliberately not a pill: a disc that floods into one, or a ring + underline. */
-export function HeroCta({ href, children, icon, external = false, tone = 'disc', accent = 'white' }: HeroCtaProps) {
+export function HeroCta({ href: rawHref, children, icon, external = false, tone = 'disc', accent = 'white' }: HeroCtaProps) {
+  const contact = useContact();
+  const href = rawHref.startsWith(WHATSAPP_HREF_PREFIX)
+    ? contact.whatsappUrl(contact.greeting(decodeURIComponent(rawHref.slice(WHATSAPP_HREF_PREFIX.length))))
+    : rawHref;
   const [magnetic, setMagnetic] = useState(false);
   const x = useSpring(useMotionValue(0), SPRING);
   const y = useSpring(useMotionValue(0), SPRING);

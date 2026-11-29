@@ -1,0 +1,51 @@
+/* Dashboard stylesheet — only scans the admin files (the public site has its own globals.css). */
+@import 'tailwindcss' source(none);
+@source "./";
+@source "../../components/admin";
+
+@theme inline {
+  --font-sans: var(--font-almarai), ui-sans-serif, system-ui, 'Segoe UI', Tahoma, sans-serif;
+}
+
+@theme {
+  /* Brand accents shared with the website */
+  --color-gold: #ffb701;
+  --color-gold-600: #e0a000;
+  --color-gold-50: #fff8e5;
+  --color-ink: #3a3a38;
+  --color-ink-800: #2a2a28;
+  --color-whatsapp: #25d366;
+
+  --shadow-card: 0 1px 2px rgb(24 24 22 / 0.04), 0 8px 24px -16px rgb(24 24 22 / 0.18);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #f6f6f4;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}

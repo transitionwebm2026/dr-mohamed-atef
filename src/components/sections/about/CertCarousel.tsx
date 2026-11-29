@@ -4,6 +4,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { m, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { IconKey } from '@/data/types';
+import { useCms } from '@/lib/cms/CmsProvider';
+import { useSection } from '@/lib/cms/hooks';
+import { itemText, sectionItems } from '@/lib/cms/text';
+import { asIconKey } from '@/lib/cms/views';
 import { cn } from '@/lib/utils';
 import { DataIcon } from '@/components/shared/DataIcon';
 
@@ -32,7 +36,25 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
  * the arrow keys, or by dragging; it turns by itself while in view (paused on hover / focus,
  * off with reduced motion). Every credential stays in the DOM as a plain list item.
  */
-export function CertCarousel({ items, dir, labels }: CertCarouselProps) {
+export function CertCarousel({ items: builtIn, dir, labels, cms }: CertCarouselProps & { cms?: string }) {
+  // CMS: page_sections "about_certifications" → items (title, issuer, badge, icon)
+  const { lang } = useCms();
+  const live = sectionItems(useSection(cms ?? ''), lang);
+  const items: CertView[] = live
+    ? live.map((item, i) => ({
+        id: `cert-${i}`,
+        title: itemText(item, 'title'),
+        issuer: itemText(item, 'issuer'),
+        badge: itemText(item, 'badge'),
+        icon: asIconKey(item.icon, 'membership'),
+      }))
+    : builtIn;
+  if (items.length === 0) return null;
+  // Re-mount when the set changes so the cylinder geometry is rebuilt for the new count
+  return <Cylinder key={items.map((c) => c.title).join('|')} items={items} dir={dir} labels={labels} />;
+}
+
+function Cylinder({ items, dir, labels }: CertCarouselProps) {
   const n = items.length;
   const angle = 360 / n;
   const sign = dir === 'rtl' ? -1 : 1;

@@ -4,6 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { m, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 import { MousePointer2 } from 'lucide-react';
 import type { IconKey } from '@/data/types';
+import { useCms } from '@/lib/cms/CmsProvider';
+import { useSection } from '@/lib/cms/hooks';
+import { itemText, sectionItems, tx } from '@/lib/cms/text';
+import { asIconKey } from '@/lib/cms/views';
 import { cn } from '@/lib/utils';
 import { DataIcon } from '@/components/shared/DataIcon';
 import { GlassCard } from '@/components/shared/glass/GlassCard';
@@ -221,8 +225,28 @@ function JourneyStack({ stations, title, description }: CareerJourneyProps) {
   );
 }
 
-/** "Milestones" — picks the pinned sideways journey on large screens, the rail elsewhere. */
-export function CareerJourney(props: CareerJourneyProps) {
+/**
+ * "Milestones" — picks the pinned sideways journey on large screens, the rail elsewhere.
+ * CMS: page_sections "about_career_points" (title, subtitle, items: badge, title, place, description, icon).
+ */
+export function CareerJourney({ cms, ...builtIn }: CareerJourneyProps & { cms?: string }) {
+  const { lang } = useCms();
+  const section = useSection(cms ?? '');
+  const items = sectionItems(section, lang);
+  const props: CareerJourneyProps = {
+    ...builtIn,
+    title: tx(section, 'title', lang) ?? builtIn.title,
+    description: tx(section, 'subtitle', lang) ?? builtIn.description,
+    stations: items
+      ? items.map((item) => ({
+          badge: itemText(item, 'badge'),
+          title: itemText(item, 'title'),
+          place: itemText(item, 'place'),
+          description: itemText(item, 'description'),
+          icon: asIconKey(item.icon, 'award'),
+        }))
+      : builtIn.stations,
+  };
   const [track, setTrack] = useState(false);
 
   useEffect(() => {

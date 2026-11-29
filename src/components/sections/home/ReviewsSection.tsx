@@ -1,17 +1,27 @@
-import { localeMeta, type Locale } from '@/i18n/config';
-import { t, type Dictionary } from '@/dictionaries';
-import { reviews } from '@/data/reviews';
-import { localizedPath, routes } from '@/lib/routes';
-import { toReviewCard } from '@/lib/localize';
+'use client';
+
+import { t } from '@/lib/format';
+import { useReviewViews } from '@/lib/cms/live';
+import { LiveText } from '@/lib/cms/LiveText';
+import type { ReviewView } from '@/lib/cms/views';
 import { ButtonLink } from '@/components/shared/ButtonLink';
 import { GlassStage } from '@/components/shared/glass/GlassStage';
 import { Reveal } from '@/components/shared/Reveal';
 import { SectionHeading } from '@/components/shared/SectionHeading';
-import { ReviewsSlider } from './ReviewsSlider';
+import { ReviewsSlider, type ReviewsSliderLabels } from './ReviewsSlider';
 
-export function ReviewsSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const copy = dict.home.reviews;
-  const items = reviews.slice(0, 6).map((r) => toReviewCard(r, lang));
+interface ReviewsSectionProps {
+  copy: { title: string; description: string; viewAll: string };
+  reviewsHref: string;
+  dir: 'rtl' | 'ltr';
+  reviews: ReviewView[];
+  labels: Omit<ReviewsSliderLabels, 'ratings'> & { rating: string };
+}
+
+/** Home reviews slider — CMS: reviews flagged "عرض في الرئيسية" (sorted) + page_sections "home_reviews". */
+export function ReviewsSection({ copy, reviewsHref, dir, reviews: builtIn, labels }: ReviewsSectionProps) {
+  const items = useReviewViews(builtIn, 'home').slice(0, 9);
+  const { rating, ...sliderLabels } = labels;
 
   return (
     <section className="section-y bg-paper">
@@ -20,24 +30,24 @@ export function ReviewsSection({ lang, dict }: { lang: Locale; dict: Dictionary 
         <Reveal>
           <SectionHeading
             align="split"
+            cms="home_reviews"
             title={copy.title}
             description={copy.description}
             action={
-              <ButtonLink href={localizedPath(lang, routes.reviews)} variant="outline">
-                {dict.common.viewAllReviews}
+              <ButtonLink href={reviewsHref} variant="outline">
+                <LiveText s="home_reviews" f="cta_primary">
+                  {copy.viewAll}
+                </LiveText>
               </ButtonLink>
             }
           />
         </Reveal>
         <Reveal className="mt-14 lg:mt-16" delay={0.1}>
           <ReviewsSlider
+            key={items.map((r) => r.id).join()}
             reviews={items}
-            dir={localeMeta[lang].dir}
-            labels={{
-              ...dict.common.carousel,
-              verified: dict.common.verifiedPatient,
-              ratings: items.map((r) => t(dict.common.rating, { n: r.rating })),
-            }}
+            dir={dir}
+            labels={{ ...sliderLabels, ratings: items.map((r) => t(rating, { n: r.rating })) }}
           />
         </Reveal>
       </div>

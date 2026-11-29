@@ -119,6 +119,10 @@ export interface Article {
   updatedAt: string;
   readTime: number;
   featured?: boolean;
+  /** Shown in the home "articles" section (CMS flag; built-in articles use the newest). */
+  homeFeatured?: boolean;
+  /** Optional label overriding the department name (CMS `category_ar/en`). */
+  categoryLabel?: Localized;
   title: Localized;
   excerpt: Localized;
   body: Localized<ArticleSection[]>;

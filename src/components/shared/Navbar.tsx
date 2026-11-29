@@ -2,13 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m, useScroll } from 'framer-motion';
 import { CalendarCheck, Phone } from 'lucide-react';
 import { otherLocale, type Locale } from '@/i18n/config';
-import { activeSocials, siteConfig, type SocialNetwork } from '@/config/site';
+import type { SocialNetwork } from '@/config/site';
+import { useContact, useGlobals, useNav } from '@/lib/cms/hooks';
+import { isExternalHref, plain, resolveHref, tx } from '@/lib/cms/text';
+import { navPreviews } from '@/lib/nav-previews';
 import { localizedPath, navOrder, routes, switchLocaleInPath, type RouteKey } from '@/lib/routes';
-import { cn, telUrl, whatsappUrl } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
 import { LanguageToggle } from './LanguageToggle';
 import { SocialLinks } from './SocialLinks';
@@ -31,30 +34,60 @@ export interface NavbarLabels {
   social: Record<SocialNetwork, string>;
 }
 
-/** Imagery previewed in the menu while a destination is hovered / focused. */
-const previews: Record<RouteKey, string> = {
-  home: '/images/doctor/portrait.webp',
-  about: '/images/videos/intro.webp',
-  services: '/images/services/colorectal-oncology.webp',
-  reviews: '/images/articles/colon-cancer-early-signs.webp',
-  videos: '/images/videos/short-2.webp',
-  articles: '/images/articles/breast-cancer-surgery-guide.webp',
-  contact: '/images/videos/promo.webp',
-};
-
 const EASE = [0.76, 0, 0.24, 1] as const;
 const strip = (p: string) => p.replace(/\/+$/, '') || '/';
+/** Path part of an href ("/ar/services/#x?y" → "/ar/services"). */
+const pathOf = (href: string) => strip(href.split(/[?#]/)[0] ?? '/');
+
+interface NavItem {
+  id: string;
+  href: string;
+  label: string;
+  /** Matching built-in page (for the preview image + active state). */
+  key?: RouteKey;
+  external: boolean;
+  /** Preview photo set in the admin for this link (falls back to the built-in one). */
+  image?: string;
+}
 
 /**
  * Navigation without a link bar: two floating islands (logo · actions) and a menu button whose
  * gold ring fills with the page's scroll progress. The menu is a full-screen ink layer that
  * opens as a circle from the button, with the pages set large and an arched preview image.
+ * Links, logo, booking button and contacts follow the CMS (site_navigation / site_globals).
  */
 export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels }) {
   const pathname = usePathname() ?? `/${lang}/`;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState<RouteKey | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const navRows = useNav('navbar');
+  const globals = useGlobals();
+  const contact = useContact();
+
+  const items = useMemo<NavItem[]>(() => {
+    const keyFor = (href: string) =>
+      navOrder.find((k) => pathOf(localizedPath(lang, routes[k])) === pathOf(href) && !href.includes('#'));
+    if (!navRows) {
+      return navOrder.map((key) => ({ id: key, href: localizedPath(lang, routes[key]), label: labels.links[key], key, external: false }));
+    }
+    return navRows.map((row) => {
+      const href = resolveHref(row.href, lang);
+      return {
+        id: row.id,
+        href,
+        label: tx(row, 'label', lang) ?? row.href,
+        key: keyFor(href),
+        external: isExternalHref(href),
+        image: plain(row, 'image_url'),
+      };
+    });
+  }, [navRows, lang, labels.links]);
+
+  const logoName = tx(globals, 'site_name', lang) ?? labels.logoName;
+  const logoTagline = tx(globals, 'site_tagline', lang) ?? labels.logoTagline;
+  const bookLabel = tx(globals, 'navbar_cta_text', lang) ?? labels.book;
+  const liveBookLink = plain(globals, 'navbar_cta_link');
   const [origin, setOrigin] = useState({ x: 0, y: 0, r: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
@@ -88,7 +121,8 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
     const root = document.documentElement;
     const prevOverflow = root.style.overflow;
     root.style.overflow = 'hidden';
-    Object.values(previews).forEach((src) => {
+    new Set([...Object.values(navPreviews), ...items.map((i) => i.image)]).forEach((src) => {
+      if (!src) return;
       const img = new Image();
       img.decoding = 'async';
       img.src = src;
@@ -100,7 +134,7 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
       root.style.overflow = prevOverflow;
       window.clearTimeout(focusTimer);
     };
-  }, [open, close]);
+  }, [open, close, items]);
 
   const toggle = () => {
     if (open) return close();
@@ -113,15 +147,20 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
   };
 
   const current = strip(pathname);
-  const isActive = (key: RouteKey) => {
-    const href = strip(localizedPath(lang, routes[key]));
-    return key === 'home' ? current === href : current === href || current.startsWith(`${href}/`);
+  const homePath = pathOf(localizedPath(lang, routes.home));
+  const isActive = (item: NavItem) => {
+    if (item.external || item.href.includes('#')) return false;
+    const href = pathOf(item.href);
+    return href === homePath ? current === href : current === href || current.startsWith(`${href}/`);
   };
-  const activeKey = navOrder.find(isActive) ?? 'home';
-  const previewKey = hovered ?? activeKey;
+  const activeItem = items.find(isActive);
+  const previewItem = items.find((i) => i.id === hovered) ?? activeItem;
+  const previewSrc = previewItem?.image || navPreviews[previewItem?.key ?? 'home'];
+  const previewLabel = previewItem?.label ?? labels.links.home;
 
   const switchHref = switchLocaleInPath(pathname, otherLocale(lang));
-  const bookHref = `${localizedPath(lang, routes.contact)}#booking`;
+  const bookHref = liveBookLink ? resolveHref(liveBookLink, lang) : `${localizedPath(lang, routes.contact)}#booking`;
+  const whatsappHref = contact.whatsappUrl(contact.greeting(labels.whatsappGreeting));
 
   // Island surfaces: clear over the hero, frosted once scrolled, clear again over the open menu
   const island = cn(
@@ -141,10 +180,15 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
           {/* Logo island */}
           <Link
             href={localizedPath(lang, routes.home)}
-            aria-label={labels.logoName}
+            aria-label={logoName}
             className={cn(island, 'flex min-w-0 items-center py-1.5 ps-1.5 pe-4 sm:pe-5')}
           >
-            <Logo name={labels.logoName} tagline={labels.logoTagline} taglineClassName={onDark ? 'text-white/70' : 'text-ink-500'} />
+            <Logo
+              name={logoName}
+              tagline={logoTagline}
+              markSrc={plain(globals, 'logo_light_url')}
+              taglineClassName={onDark ? 'text-white/70' : 'text-ink-500'}
+            />
           </Link>
 
           {/* Actions island */}
@@ -159,7 +203,7 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
                 open ? 'hidden' : 'hidden sm:inline-flex',
               )}
             >
-              {labels.book}
+              {bookLabel}
               <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-ink text-gold transition-transform duration-500 group-hover/btn:-rotate-12">
                 <CalendarCheck className="size-4" />
               </span>
@@ -235,11 +279,11 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
               <div className="grid flex-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
                 <nav aria-label={labels.mainNav} className="lg:col-span-7">
                   <ul className="group/list" onMouseLeave={() => setHovered(null)}>
-                    {navOrder.map((key, i) => {
-                      const active = isActive(key);
+                    {items.map((item, i) => {
+                      const active = isActive(item);
                       return (
                         <m.li
-                          key={key}
+                          key={item.id}
                           initial={{ y: 56, opacity: 0 }}
                           animate={{ y: 0, opacity: 1 }}
                           exit={{ y: 24, opacity: 0, transition: { duration: 0.2 } }}
@@ -247,12 +291,14 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
                         >
                           <Link
                             ref={i === 0 ? firstLinkRef : undefined}
-                            href={localizedPath(lang, routes[key])}
+                            href={item.href}
+                            target={item.external ? '_blank' : undefined}
+                            rel={item.external ? 'noopener noreferrer' : undefined}
                             aria-current={active ? 'page' : undefined}
-                            onMouseEnter={() => setHovered(key)}
-                            onFocus={() => setHovered(key)}
+                            onMouseEnter={() => setHovered(item.id)}
+                            onFocus={() => setHovered(item.id)}
                             onClick={() => {
-                              if (active) close(false);
+                              if (active || item.href.includes('#')) close(false);
                             }}
                             className={cn(
                               'group flex w-fit items-center gap-4 py-1 font-display text-[2.15rem] leading-[1.35] font-semibold transition-[color,translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:text-5xl lg:text-[3.5rem]',
@@ -267,7 +313,7 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
                                 active ? 'border-gold bg-gold' : 'border-white/30 group-hover:border-gold',
                               )}
                             />
-                            {labels.links[key]}
+                            {item.label}
                           </Link>
                         </m.li>
                       );
@@ -287,8 +333,8 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
                   <div className="arch relative ms-auto aspect-[4/5] w-full max-w-sm overflow-hidden bg-ink-800 [--arch-top:40%]">
                     <AnimatePresence initial={false}>
                       <m.img
-                        key={previewKey}
-                        src={previews[previewKey]}
+                        key={previewSrc}
+                        src={previewSrc}
                         alt=""
                         initial={{ opacity: 0, scale: 1.08 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -298,7 +344,7 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
                       />
                     </AnimatePresence>
                     <span className="absolute inset-0 bg-linear-to-t from-ink/80 via-transparent to-transparent" />
-                    <span className="absolute inset-x-0 bottom-0 p-7 font-display text-2xl font-semibold">{labels.links[previewKey]}</span>
+                    <span className="absolute inset-x-0 bottom-0 p-7 font-display text-2xl font-semibold">{previewLabel}</span>
                   </div>
                 </m.div>
               </div>
@@ -315,23 +361,23 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
                   href={bookHref}
                   className="inline-flex h-12 items-center gap-3 rounded-full bg-gold ps-5 pe-1.5 text-sm font-bold text-ink sm:hidden"
                 >
-                  {labels.book}
+                  {bookLabel}
                   <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-ink text-gold">
                     <CalendarCheck className="size-4" />
                   </span>
                 </Link>
                 <a
-                  href={telUrl()}
-                  aria-label={`${labels.callUs}: ${siteConfig.phone.display}`}
+                  href={contact.phoneHref}
+                  aria-label={`${labels.callUs}: ${contact.phoneDisplay}`}
                   className="inline-flex h-12 items-center gap-3 rounded-full ps-1.5 pe-5 text-sm font-bold ring-1 ring-white/20 ring-inset transition-colors hover:bg-white/10"
                 >
                   <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-gold text-ink">
                     <Phone className="size-4" />
                   </span>
-                  <span dir="ltr" className="whitespace-nowrap">{siteConfig.phone.display}</span>
+                  <span dir="ltr" className="whitespace-nowrap">{contact.phoneDisplay}</span>
                 </a>
                 <a
-                  href={whatsappUrl(labels.whatsappGreeting)}
+                  href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-12 items-center gap-3 rounded-full ps-1.5 pe-5 text-sm font-bold ring-1 ring-white/20 ring-inset transition-colors hover:bg-white/10"
@@ -344,7 +390,7 @@ export function Navbar({ lang, labels }: { lang: Locale; labels: NavbarLabels })
                 <div className="md:hidden">
                   <LanguageToggle lang={lang} href={switchHref} label={labels.switchLanguage} solid={false} />
                 </div>
-                {activeSocials.length > 0 ? <SocialLinks labels={labels.social} className="ms-auto" /> : null}
+                <SocialLinks labels={labels.social} className="ms-auto" />
               </m.div>
             </div>
           </m.div>

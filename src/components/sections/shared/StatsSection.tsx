@@ -1,5 +1,9 @@
+'use client';
+
 import { localeMeta, type Locale } from '@/i18n/config';
 import type { Stat } from '@/data/types';
+import { useLiveStats } from '@/lib/cms/live';
+import { LiveText } from '@/lib/cms/LiveText';
 import { DataIcon } from '@/components/shared/DataIcon';
 import { GlassCard } from '@/components/shared/glass/GlassCard';
 import { GlassStage } from '@/components/shared/glass/GlassStage';
@@ -17,9 +21,14 @@ interface StatsSectionProps {
   variant?: 'band' | 'cards';
   title: string;
   description?: string;
+  /** page_sections key for the heading ("home_stats" / "about_achievements"). */
+  cms?: string;
 }
 
-export function StatsSection({ lang, stats, variant = 'band', title, description }: StatsSectionProps) {
+/** Impact counters — the three main figures follow the CMS (site_globals stat_1…3). */
+export function StatsSection({ lang, stats: builtIn, variant = 'band', title, description, cms }: StatsSectionProps) {
+  const stats = useLiveStats(builtIn);
+
   if (variant === 'band') {
     return (
       <PulseStats
@@ -32,7 +41,13 @@ export function StatsSection({ lang, stats, variant = 'band', title, description
                 <span className="absolute inset-0 animate-pulse-ring rounded-full bg-gold/60" />
                 <span className="relative size-2.5 rounded-full bg-gold" />
               </span>
-              {title}
+              {cms ? (
+                <LiveText s={cms} f="title">
+                  {title}
+                </LiveText>
+              ) : (
+                title
+              )}
             </h2>
           </Reveal>
         }
@@ -49,7 +64,7 @@ export function StatsSection({ lang, stats, variant = 'band', title, description
       <GlassStage tone="light" layout="a" />
       <div className="container-x">
         <Reveal>
-          <SectionHeading align="split" title={title} description={description} />
+          <SectionHeading align="split" title={title} description={description} cms={cms} />
         </Reveal>
         <ul className="mt-14 grid grid-flow-dense grid-cols-2 gap-4 sm:gap-5 lg:mt-16 lg:grid-cols-4 lg:gap-6">
           {ordered.map((stat, i) => (

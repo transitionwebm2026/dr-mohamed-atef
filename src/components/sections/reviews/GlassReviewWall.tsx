@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { m, useScroll, useTransform } from 'framer-motion';
 import { BadgeCheck } from 'lucide-react';
+import { t } from '@/lib/format';
+import { useReviewViews } from '@/lib/cms/live';
 import { GlassCard } from '@/components/shared/glass/GlassCard';
 import { QuoteMark, StarRating, type ReviewCardData } from '@/components/shared/ReviewCard';
 
 interface GlassReviewWallProps {
+  /** Built-in reviews — replaced by every review in the CMS (in their sort order) once live. */
   reviews: ReviewCardData[];
-  labels: { verified: string; ratings: string[] };
+  /** `rating` = "Rating: {n} of 5" template. */
+  labels: { verified: string; rating: string };
 }
 
 /** Scroll travel per column (px) — different speeds give the wall its depth. */
@@ -19,7 +23,9 @@ const TRAVEL = [70, 170, 110] as const;
  * while scrolling (lg+, motion allowed); every fourth slab is gold-tinted. Inside each slab the
  * quote mark, stars and patient float at different depths above the glass.
  */
-export function GlassReviewWall({ reviews, labels }: GlassReviewWallProps) {
+export function GlassReviewWall({ reviews: builtIn, labels: rawLabels }: GlassReviewWallProps) {
+  const reviews = useReviewViews(builtIn, 'all');
+  const labels = { verified: rawLabels.verified, ratings: reviews.map((r) => t(rawLabels.rating, { n: r.rating })) };
   const ref = useRef<HTMLDivElement>(null);
   const [parallax, setParallax] = useState(false);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });

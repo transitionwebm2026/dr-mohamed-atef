@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils';
 export interface FacadeVideo {
   id: string;
   youtubeId?: string;
+  /** Uploaded video file (MP4/WebM) — played inline with the native player. */
+  videoUrl?: string;
   thumbnail: string;
   duration: string;
   title: string;
@@ -36,8 +38,8 @@ const aspectClass = {
 
 /**
  * Lightweight video facade: renders only a static thumbnail + play button.
- * The YouTube iframe is injected after the user clicks, so video grids add
- * zero third-party JS/bytes to the initial page load (protects LCP / TBT).
+ * The YouTube iframe (or the uploaded MP4) is loaded after the user clicks, so video grids
+ * add zero video bytes / third-party JS to the initial page load (protects LCP / TBT).
  */
 export function VideoFacade({
   video,
@@ -50,10 +52,12 @@ export function VideoFacade({
   sizes,
 }: VideoFacadeProps) {
   const [active, setActive] = useState(false);
-  const hasVideo = Boolean(video.youtubeId);
+  const hasFile = Boolean(video.videoUrl);
+  const hasVideo = hasFile || Boolean(video.youtubeId);
   const portrait = orientation === 'portrait';
 
   const warmConnections = () => {
+    if (hasFile) return;
     preconnect('https://www.youtube-nocookie.com');
     preconnect('https://i.ytimg.com');
   };
@@ -64,6 +68,23 @@ export function VideoFacade({
     orientation === 'portrait' ? 'arch' : orientation === 'landscape' ? 'rounded-[1.75rem]' : '',
     className,
   );
+
+  if (active && hasFile) {
+    return (
+      <div className={frame}>
+        <video
+          src={video.videoUrl}
+          poster={video.thumbnail}
+          title={video.title}
+          controls
+          autoPlay
+          playsInline
+          preload="metadata"
+          className="absolute inset-0 size-full bg-ink object-contain"
+        />
+      </div>
+    );
+  }
 
   if (active && hasVideo) {
     return (

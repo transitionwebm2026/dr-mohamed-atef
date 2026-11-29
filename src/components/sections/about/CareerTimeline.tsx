@@ -3,12 +3,13 @@ import type { Dictionary } from '@/dictionaries';
 import { timeline } from '@/data/doctor';
 import { CareerJourney } from './CareerJourney';
 
-/** "Milestones that built the expertise" — localised data for the scroll-driven journey. */
+/** "Milestones that built the expertise" — localised data for the scroll-driven journey (editable in the CMS). */
 export function CareerTimeline({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const copy = dict.about.timeline;
 
   return (
     <CareerJourney
+      cms="about_career_points"
       title={copy.title}
       description={copy.description}
       hint={copy.hint}
