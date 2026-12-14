@@ -304,7 +304,8 @@ export function parseArticleBody(text: string | undefined | null): ArticleSectio
     if (current.heading || body) sections.push({ heading: current.heading, text: body });
   };
   for (const line of (text ?? '').split(/\r?\n/)) {
-    const heading = line.match(/^\s*#{2,3}\s+(.*)$/);
+    // "## title" (the space is optional: "##title" works too)
+    const heading = line.match(/^\s*#{2,3}\s*(\S.*)$/);
     if (heading) {
       flush();
       current = { heading: heading[1]!.trim(), lines: [] };

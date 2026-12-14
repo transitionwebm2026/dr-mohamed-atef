@@ -29,7 +29,7 @@ export function SpecialtyGrid({ copy, departments: builtIn }: { copy: Dictionary
           {departments.map((s, i) => (
             <li key={s.id} className="min-w-0 sm:last:odd:col-span-2 lg:last:odd:col-span-1">
               <GlassCard tone="light" gold={i === 0} delay={(i % 3) * 0.1} contentClassName="flex h-full flex-col p-7">
-                {/* Whole slab is the link (content layers are transformed, so the link is its own layer) */}
+                {/* Whole slab is the link. The floating layers above it are pointer-events-none so a click anywhere reaches it */}
                 <a
                   href={`#${s.id}`}
                   aria-labelledby={`${s.id}-card`}
@@ -37,7 +37,7 @@ export function SpecialtyGrid({ copy, departments: builtIn }: { copy: Dictionary
                 >
                   <span className="sr-only">{copy.jump}</span>
                 </a>
-                <div className="flex items-start justify-between gap-4 [transform:translateZ(55px)]">
+                <div className="pointer-events-none flex items-start justify-between gap-4 [transform:translateZ(55px)]">
                   <span className="relative size-20 shrink-0 overflow-hidden rounded-full bg-paper shadow-[0_16px_30px_-14px_rgb(58_58_56/0.55)] ring-4 ring-white sm:size-[5.5rem]">
                     {s.image ? (
                       <img
@@ -58,19 +58,10 @@ export function SpecialtyGrid({ copy, departments: builtIn }: { copy: Dictionary
                     <ArrowDown className="size-4 transition-transform duration-500 group-hover:translate-y-0.5" />
                   </span>
                 </div>
-                <h3 id={`${s.id}-card`} className="mt-7 font-display text-xl leading-relaxed font-semibold text-ink [transform:translateZ(36px)]">
+                <h3 id={`${s.id}-card`} className="pointer-events-none mt-7 font-display text-xl leading-relaxed font-semibold text-ink [transform:translateZ(36px)]">
                   {s.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-700 [transform:translateZ(20px)]">{s.short}</p>
-                {s.tags.length > 0 ? (
-                  <ul className="mt-auto flex flex-wrap gap-2 pt-6 [transform:translateZ(28px)]">
-                    {s.tags.map((tag) => (
-                      <li key={tag} className="rounded-full bg-white/70 px-3 py-1.5 text-xs font-bold text-ink-700 ring-1 ring-white">
-                        {tag}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                <p className="pointer-events-none mt-2 text-sm leading-relaxed text-ink-700 [transform:translateZ(20px)]">{s.short}</p>
               </GlassCard>
             </li>
           ))}

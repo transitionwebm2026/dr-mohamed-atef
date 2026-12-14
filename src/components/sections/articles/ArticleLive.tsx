@@ -188,7 +188,7 @@ export function ArticleContent() {
           <Reveal key={`${i}-${section.heading}`} delay={i === 0 ? 0 : 0.04}>
             <section>
               {section.heading ? (
-                <h2 className="flex items-baseline gap-3 text-2xl leading-[1.5] font-semibold text-ink sm:text-[1.7rem]">
+                <h2 className="flex items-baseline gap-3 text-2xl leading-[1.5] font-extrabold text-ink sm:text-[1.7rem]">
                   <span aria-hidden="true" className="size-2.5 shrink-0 -translate-y-1 rounded-full bg-gold" />
                   {section.heading}
                 </h2>
@@ -196,11 +196,29 @@ export function ArticleContent() {
               {section.text
                 .split(/\r?\n\s*\r?\n/)
                 .filter((p) => p.trim())
-                .map((p, j) => (
-                  <p key={j} className="mt-4 text-lg leading-[2.1] whitespace-pre-line text-ink-700">
-                    {p.trim()}
-                  </p>
-                ))}
+                .flatMap((p, j) =>
+                  // A "## title" line left inside a paragraph is still a bold subtitle, never literal hashes
+                  p
+                    .split(/\r?\n/)
+                    .reduce<{ sub: boolean; text: string }[]>((parts, line) => {
+                      const m = line.match(/^\s*#{2,3}\s*(\S.*)$/);
+                      if (m) parts.push({ sub: true, text: m[1]!.trim() });
+                      else if (parts.length && !parts[parts.length - 1]!.sub) parts[parts.length - 1]!.text += `\n${line}`;
+                      else parts.push({ sub: false, text: line });
+                      return parts;
+                    }, [])
+                    .map((part, k) =>
+                      part.sub ? (
+                        <h3 key={`${j}-${k}`} className="mt-8 text-xl leading-[1.6] font-extrabold text-ink sm:text-2xl">
+                          {part.text}
+                        </h3>
+                      ) : part.text.trim() ? (
+                        <p key={`${j}-${k}`} className="mt-4 text-lg leading-[2.1] whitespace-pre-line text-ink-700">
+                          {part.text.trim()}
+                        </p>
+                      ) : null,
+                    ),
+                )}
             </section>
           </Reveal>
         ))}

@@ -34,12 +34,14 @@ export interface FieldDef {
   hint?: string;
 }
 
-export type ItemFieldType = 'text' | 'textarea' | 'lines' | 'icon';
+export type ItemFieldType = 'text' | 'textarea' | 'lines' | 'icon' | 'image';
 
 export interface ItemFieldDef {
   key: string;
   label: string;
   type: ItemFieldType;
+  /** `image` fields only: upload folder + preview shape. */
+  image?: { folder: string; aspect: '4/3' | '1/1' | '16/9'; hint?: string };
 }
 
 export interface SectionDef {
@@ -411,6 +413,30 @@ export const SECTIONS: SectionDef[] = [
   // Services
   hero('services', bookConsultation, (d) => d.services.grid.jump),
   heading('services_grid', 'services', 'شبكة الأقسام', (d) => d.services.grid),
+  {
+    key: 'services_devices',
+    page: 'services',
+    label: 'الأجهزة والتقنيات (كاردات + نافذة منبثقة)',
+    description: 'تظهر فوق قسم "كيف نحدد العلاج المناسب". كل جهاز كارد صغير؛ عند الضغط عليه تفتح نافذة بالتفاصيل. أضف أو احذف أو رتّب كما تشاء.',
+    fields: { title: { label: 'العنوان' }, subtitle: { label: 'الوصف', multiline: true } },
+    items: {
+      label: 'الأجهزة',
+      itemLabel: 'جهاز',
+      hint: 'الموقع يعرض 4 كاردات في الصف. الصورة اختيارية — بدونها تظهر أيقونة بدلًا منها.',
+      fields: [
+        { key: 'image', label: 'صورة الجهاز', type: 'image', image: { folder: 'devices', aspect: '4/3', hint: 'يُفضّل صورة أفقية 4:3 بخلفية نظيفة.' } },
+        { key: 'title', label: 'اسم الجهاز', type: 'text' },
+        { key: 'text', label: 'وصف مختصر (يظهر على الكارد)', type: 'textarea' },
+        { key: 'details', label: 'الشرح الكامل (يظهر في النافذة المنبثقة)', type: 'textarea' },
+      ],
+    },
+    defaults: () =>
+      values(
+        'services_devices',
+        { title: (d) => d.services.devices.title, subtitle: (d) => d.services.devices.description },
+        { items: zipItems(ar.services.devices.items, en.services.devices.items, ['title', 'text', 'details'], { image: () => '' }) },
+      ),
+  },
   {
     key: 'services_methodology',
     page: 'services',

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { useConfirm } from '../ConfirmDialog';
 import { useBeforeUnload } from '../data';
 import { ImageUploader } from '../media/ImageUploader';
-import { useMediaTracker } from '../media/useMediaTracker';
+import { useMediaTracker, type MediaTracker } from '../media/useMediaTracker';
 import { VideoWithThumbnailUploader } from '../media/VideoWithThumbnailUploader';
 import { Repeater } from '../Repeater';
 import { Badge, BiField, Button, Field, Select } from '../ui';
@@ -91,7 +91,7 @@ export function SectionEditor({ def, row, onSaved, defaultOpen = false }: Sectio
       tone: 'primary',
     });
     if (!ok) return;
-    for (const url of [draft.image_url, extra.mobile_image_url, extra.video_url, extra.video_thumbnail_url]) {
+    for (const url of [draft.image_url, extra.mobile_image_url, extra.video_url, extra.video_thumbnail_url, ...itemImages(items)]) {
       if (typeof url === 'string' && url) tracker.removed(url);
     }
     setDraft(toDraft(defaults));
@@ -103,6 +103,14 @@ export function SectionEditor({ def, row, onSaved, defaultOpen = false }: Sectio
   };
 
   const items = (extra.items as SectionItem[] | undefined) ?? [];
+  const imageKeys = (def.items?.fields ?? []).filter((f) => f.type === 'image').map((f) => f.key);
+  const itemImages = (list: SectionItem[]) => list.flatMap((item) => imageKeys.map((k) => item[k]).filter((u): u is string => typeof u === 'string' && Boolean(u)));
+  // A removed card takes its uploaded picture with it (deleted from Storage once saved)
+  const setItems = (next: SectionItem[]) => {
+    const kept = new Set(itemImages(next));
+    for (const url of itemImages(items)) if (!kept.has(url)) tracker.removed(url);
+    setExtra({ items: next });
+  };
 
   return (
     <section className={cn('rounded-2xl border bg-white shadow-card transition-colors', dirty ? 'border-gold' : 'border-stone-200')}>
@@ -196,11 +204,11 @@ export function SectionEditor({ def, row, onSaved, defaultOpen = false }: Sectio
             <Field label={def.items.label} hint={def.items.hint}>
               <Repeater<SectionItem>
                 items={items}
-                onChange={(next) => setExtra({ items: next })}
+                onChange={setItems}
                 itemLabel={def.items.itemLabel}
                 createItem={() => ({})}
                 summary={(item) => String(item.title_ar ?? '')}
-                renderItem={(item, update) => def.items!.fields.map((f) => <ItemField key={f.key} def={f} item={item} update={update} />)}
+                renderItem={(item, update) => def.items!.fields.map((f) => <ItemField key={f.key} def={f} item={item} update={update} tracker={tracker} />)}
               />
             </Field>
           ) : null}
@@ -224,7 +232,31 @@ export function SectionEditor({ def, row, onSaved, defaultOpen = false }: Sectio
   );
 }
 
-function ItemField({ def, item, update }: { def: ItemFieldDef; item: SectionItem; update: (patch: Partial<SectionItem>) => void }) {
+function ItemField({
+  def,
+  item,
+  update,
+  tracker,
+}: {
+  def: ItemFieldDef;
+  item: SectionItem;
+  update: (patch: Partial<SectionItem>) => void;
+  tracker: MediaTracker;
+}) {
+  if (def.type === 'image') {
+    return (
+      <ImageUploader
+        label={def.label}
+        hint={def.image?.hint}
+        value={String(item[def.key] ?? '')}
+        onChange={(url) => update({ [def.key]: url })}
+        folder={def.image?.folder ?? 'general'}
+        aspect={def.image?.aspect ?? '4/3'}
+        tracker={tracker}
+        className="w-full max-w-xs"
+      />
+    );
+  }
   if (def.type === 'icon') {
     return (
       <Field label={def.label} className="sm:max-w-xs">

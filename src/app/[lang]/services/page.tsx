@@ -15,6 +15,7 @@ import { UnifiedHero } from '@/components/shared/UnifiedHero';
 import { JsonLd } from '@/components/shared/JsonLd';
 import { SpecialtyGrid } from '@/components/sections/services/SpecialtyGrid';
 import { SpecialtyDetails } from '@/components/sections/services/SpecialtyDetails';
+import { DevicesShowcase } from '@/components/sections/services/DevicesShowcase';
 import { TreatmentMethod } from '@/components/sections/services/TreatmentMethod';
 import { FaqSection } from '@/components/sections/shared/FaqSection';
 import { PageCtaBanner } from '@/components/sections/shared/PageCtaBanner';
@@ -68,6 +69,7 @@ export default async function ServicesPage({ params }: LangParams) {
         dir={localeMeta[lang].dir}
         departments={views}
       />
+      <DevicesShowcase lang={lang} copy={dict.services.devices} />
       <TreatmentMethod lang={lang} copy={dict.services.method} />
       <FaqSection
         id="faq"

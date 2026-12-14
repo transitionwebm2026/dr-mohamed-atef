@@ -4,7 +4,7 @@ import { navOrder, routes, type RouteKey } from '@/lib/routes';
 export const navPreviews: Record<RouteKey, string> = {
   home: '/images/doctor/portrait.webp',
   about: '/images/videos/intro.webp',
-  services: '/images/services/colorectal-oncology.webp',
+  services: '/images/services/anorectal-surgery.webp',
   reviews: '/images/articles/colon-cancer-early-signs.webp',
   videos: '/images/videos/short-2.webp',
   articles: '/images/articles/breast-cancer-surgery-guide.webp',

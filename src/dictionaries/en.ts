@@ -311,6 +311,23 @@ export const en: Dictionary = {
       bookProcedure: 'Book this procedure',
       book: 'Book a consultation in this department',
     },
+    devices: {
+      title: 'The technology we rely on',
+      description:
+        'Accurate diagnosis and safe surgery start with the right equipment. These are the main devices Dr. Mohamed Atef ElKordy uses for examination and surgery — tap any of them to learn more.',
+      more: 'Learn more',
+      close: 'Close',
+      items: [
+        { title: 'Haemorrhoid & fistula laser', text: 'Precise laser energy treats the problem from within — smaller wounds, quicker recovery.', details: 'Laser treatment directs precise light energy at the affected tissue only, shrinking it without large external wounds. The result is less pain after surgery and a faster return to normal life, while preserving the sphincter. Suitability is decided after examination.' },
+        { title: 'Colonoscope', text: 'A direct look at the colon lining for early detection of polyps and tumours.', details: 'Colonoscopy is the most accurate way to find polyps, tumours and causes of bleeding. A biopsy or removal of a small polyp can be done in the same session. It is advised for routine screening and for anyone with symptoms or a family history.' },
+        { title: 'Laparoscopic tower', text: 'High-definition imaging for operating through small incisions.', details: 'The laparoscopic tower gives a magnified, clear view inside the body so surgery can be done through small incisions instead of one large cut — less pain, a shorter stay and quicker recovery. We use it for colon, gallbladder and hernia surgery, among others, whenever the case allows.' },
+        { title: 'Vessel-sealing device', text: 'Seals blood vessels securely to reduce bleeding during surgery.', details: 'This device uses controlled heat to seal blood vessels and divide tissue precisely, so there is less bleeding and the operation is shorter. It is one of the modern tools that supports patient safety.' },
+        { title: 'Surgical staplers', text: 'Joins the bowel precisely and safely after the diseased part is removed.', details: 'Surgical staplers join the ends of the bowel firmly and in less time after resection. They are especially valuable in narrow rectal surgery, where reaching the area by hand is difficult.' },
+        { title: 'Ultrasonic scalpel', text: 'Cuts and coagulates tissue at low heat to protect what is around it.', details: 'The ultrasonic scalpel cuts tissue and seals vessels at the same time using less heat than conventional diathermy, so surrounding tissue is spared. It helps in cancer and thyroid surgery.' },
+        { title: 'Anorectal manometry', text: 'Assesses sphincter strength and function before and after treatment.', details: 'This test measures sphincter pressure and control. It matters before fistula and rectal surgery to make sure normal continence is preserved, and in following up faecal incontinence and chronic constipation.' },
+        { title: 'Endorectal ultrasound', text: 'Defines the depth of a tumour or fistula to choose the best plan.', details: 'Ultrasound through the rectum shows how deep a tumour goes and how far it extends, and the course of a fistula and its relation to the sphincter. The result guides the choice of the most suitable operation for you.' },
+      ],
+    },
     method: {
       title: 'How do we determine the right treatment?',
       description:
