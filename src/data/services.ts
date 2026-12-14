@@ -174,7 +174,75 @@ export const departments: Department[] = [
       ar: ['أورام الثدي', 'المعدة والكبد', 'الأورام النسائية'],
       en: ['Breast', 'Stomach & liver', 'Gynaecological'],
     },
-    groups: [],
+    groups: [
+      {
+        id: 'oncology-procedures',
+        image: '/images/services/breast-oncology.webp',
+        title: { ar: 'جراحات الأورام', en: 'Cancer surgery' },
+        procedures: [
+          {
+            id: 'breast-conserving-surgery',
+            title: { ar: 'استئصال الورم مع الحفاظ على الثدي', en: 'Breast-Conserving Surgery (Lumpectomy)' },
+            description: {
+              ar: 'إزالة الورم بهامش أمان مع الحفاظ على الثدي، ويُستكمل غالبًا بالعلاج الإشعاعي.',
+              en: 'Removes the tumour with a safe margin while preserving the breast, usually followed by radiotherapy.',
+            },
+            stay: { ar: 'إقامة: يوم واحد', en: 'Stay: 1 day' },
+            recovery: { ar: 'تعافٍ: 1–2 أسبوع', en: 'Recovery: 1–2 weeks' },
+          },
+          {
+            id: 'modified-radical-mastectomy',
+            title: { ar: 'استئصال الثدي الجذري المعدل', en: 'Modified Radical Mastectomy' },
+            description: {
+              ar: 'استئصال الثدي مع الغدد الليمفاوية الإبطية عند الحاجة، مع إمكانية الترميم.',
+              en: 'Removal of the breast and axillary lymph nodes when needed, with reconstruction options.',
+            },
+            stay: { ar: 'إقامة: 1–2 يوم', en: 'Stay: 1–2 days' },
+            recovery: { ar: 'تعافٍ: 3–4 أسابيع', en: 'Recovery: 3–4 weeks' },
+          },
+          {
+            id: 'total-gastrectomy',
+            title: { ar: 'استئصال المعدة الكلي مع الغدد الليمفاوية', en: 'Total Gastrectomy with D2 Dissection' },
+            description: {
+              ar: 'لأورام الجزء العلوي والأوسط من المعدة، مع إعادة توصيل المريء بالأمعاء.',
+              en: 'For tumours of the upper and middle stomach, reconnecting the oesophagus to the bowel.',
+            },
+            stay: { ar: 'إقامة: 5–7 أيام', en: 'Stay: 5–7 days' },
+            recovery: { ar: 'تعافٍ: 4–6 أسابيع', en: 'Recovery: 4–6 weeks' },
+          },
+          {
+            id: 'partial-hepatectomy',
+            title: { ar: 'استئصال جزئي للكبد', en: 'Partial Hepatectomy' },
+            description: {
+              ar: 'استئصال الجزء المصاب من الكبد مع الحفاظ على جزء سليم كافٍ لأداء وظائفه.',
+              en: 'Removes the affected part of the liver while preserving enough healthy liver to function.',
+            },
+            stay: { ar: 'إقامة: 5–7 أيام', en: 'Stay: 5–7 days' },
+            recovery: { ar: 'تعافٍ: 4–6 أسابيع', en: 'Recovery: 4–6 weeks' },
+          },
+          {
+            id: 'radical-hysterectomy',
+            title: { ar: 'استئصال الرحم الجذري', en: 'Radical Hysterectomy' },
+            description: {
+              ar: 'لأورام عنق الرحم في مراحلها المبكرة، مع الأنسجة المحيطة والغدد الليمفاوية الحوضية.',
+              en: 'For early cervical cancer, with surrounding tissue and pelvic lymph nodes.',
+            },
+            stay: { ar: 'إقامة: 3–5 أيام', en: 'Stay: 3–5 days' },
+            recovery: { ar: 'تعافٍ: 4–6 أسابيع', en: 'Recovery: 4–6 weeks' },
+          },
+          {
+            id: 'ovarian-cytoreduction',
+            title: { ar: 'جراحة استئصال أورام المبيض', en: 'Ovarian Cancer Cytoreductive Surgery' },
+            description: {
+              ar: 'استئصال أكبر قدر ممكن من الورم لتحسين فعالية العلاج الكيميائي والنتائج.',
+              en: 'Removes as much tumour as possible to improve chemotherapy effectiveness and outcomes.',
+            },
+            stay: { ar: 'إقامة: 5–7 أيام', en: 'Stay: 5–7 days' },
+            recovery: { ar: 'تعافٍ: 4–6 أسابيع', en: 'Recovery: 4–6 weeks' },
+          },
+        ],
+      },
+    ],
   },
 ];
 
