@@ -30,7 +30,7 @@ export const en: Dictionary = {
       services: {
         title: 'Colorectal, Anal & Oncological Surgery Services',
         description:
-          'Laser treatment for haemorrhoids, fissures and fistulas; colorectal, breast, stomach, liver and gynaecological cancer surgery; plus general and laparoscopic surgery — with hospital stay and recovery times.',
+          'Laser treatment for haemorrhoids, fissures and fistulas; colorectal, breast, stomach, liver and gynaecological cancer surgery; plus general and laparoscopic surgery — with a detailed explanation of every procedure.',
       },
       reviews: {
         title: 'Patient Reviews & Stories',
@@ -300,7 +300,7 @@ export const en: Dictionary = {
     grid: {
       title: 'Choose a department to explore',
       description:
-        'Colon, rectal & anal surgery, general & laparoscopic surgery and surgical oncology — select any department to jump to its procedures, hospital stay and recovery.',
+        'Colon, rectal & anal surgery, general & laparoscopic surgery and surgical oncology — select any department to jump to its procedures.',
       jump: 'View details',
     },
     detail: {

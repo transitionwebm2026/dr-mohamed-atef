@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
-import { BedDouble, MousePointerClick, Timer } from 'lucide-react';
+import { MousePointerClick } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { FilterPills } from '@/components/shared/FilterPills';
 import { Reveal } from '@/components/shared/Reveal';
@@ -85,7 +85,6 @@ export function ProcedureShowcase({ groups, intro, badge, reversed = false, dir,
 
   if (!group || !active) return null;
 
-  const chip = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ring-1 ring-inset ring-ink/15';
 
   return (
     <>
@@ -103,20 +102,34 @@ export function ProcedureShowcase({ groups, intro, badge, reversed = false, dir,
             className="relative isolate aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-ink shadow-[0_40px_70px_-35px_rgb(58_58_56/0.6)]"
           >
             <AnimatePresence initial={false}>
-              <m.img
+              {/* The whole picture is always visible (object-contain); a blurred copy fills the rest of the
+                  frame, so photos of any shape — wide, tall, square — fit without being cropped */}
+              <m.div
                 key={active.id}
-                src={active.image}
-                alt={active.title}
-                width={960}
-                height={720}
-                loading="lazy"
-                decoding="async"
                 initial={{ opacity: 0, scale: 1.06 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 -z-10 size-full object-cover"
-              />
+                className="absolute inset-0 -z-10"
+              >
+                <img
+                  src={active.image}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-2xl"
+                />
+                <img
+                  src={active.image}
+                  alt={active.title}
+                  width={960}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
+                  className="relative size-full object-contain"
+                />
+              </m.div>
             </AnimatePresence>
             <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-ink/60 via-transparent to-transparent" />
 
@@ -232,16 +245,6 @@ export function ProcedureShowcase({ groups, intro, badge, reversed = false, dir,
                   >
                     <span className="block overflow-hidden ps-9">
                       <span className="block pt-3 text-sm leading-loose text-ink-500">{p.description}</span>
-                      <span className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-ink-700">
-                        <span className={chip}>
-                          <BedDouble aria-hidden="true" className="size-3.5 text-gold-ink" />
-                          {p.stay}
-                        </span>
-                        <span className={chip}>
-                          <Timer aria-hidden="true" className="size-3.5 text-gold-ink" />
-                          {p.recovery}
-                        </span>
-                      </span>
                     </span>
                   </span>
                 </button>

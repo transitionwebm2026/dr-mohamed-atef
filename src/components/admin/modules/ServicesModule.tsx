@@ -388,13 +388,6 @@ function ServiceForm({
           </>
         ) : null}
 
-        {level === 2 ? (
-          <div className="grid gap-6 md:grid-cols-2">
-            <BiField label="مدة الإقامة" name="stay" draft={draft} onChange={set} placeholder={{ ar: 'إقامة: يوم واحد', en: 'Stay: Day case' }} />
-            <BiField label="مدة التعافي" name="recovery" draft={draft} onChange={set} placeholder={{ ar: 'تعافٍ: 3–7 أيام', en: 'Recovery: 3–7 days' }} />
-          </div>
-        ) : null}
-
         <div className="md:max-w-md">
           <ImageUploader
             label={level === 0 ? 'صورة القسم' : level === 1 ? 'صورة التخصص الفرعي' : 'صورة العملية'}
