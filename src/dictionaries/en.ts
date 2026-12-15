@@ -285,6 +285,8 @@ export const en: Dictionary = {
       previous: 'Previous credential',
       next: 'Next credential',
       region: 'Credentials and memberships',
+      view: 'View the full certificate',
+      close: 'Close',
     },
     achievements: {
       title: 'Experience proven by results',

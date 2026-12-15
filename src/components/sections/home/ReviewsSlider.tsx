@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
-import { BadgeCheck, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BadgeCheck, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { QuoteMark, ReviewerAvatar, StarRating, type ReviewCardData } from '@/components/shared/ReviewCard';
 import { GlassCard } from '@/components/shared/glass/GlassCard';
@@ -103,10 +103,11 @@ export function ReviewsSlider({ reviews, labels, dir, interval = 6500 }: Reviews
         role="tablist"
         aria-label={labels.goTo}
         onKeyDown={onTabsKeyDown}
-        className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pt-1 pb-2 lg:order-first lg:col-span-5 lg:mx-0 lg:grid lg:gap-1 lg:overflow-visible lg:p-0"
+        className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pt-1 pb-2 lg:order-first lg:col-span-5 lg:mx-0 lg:grid lg:gap-1.5 lg:self-center lg:overflow-visible lg:p-0"
       >
         {reviews.map((review, i) => {
           const selected = i === index;
+          const neighbourSelected = i === index + 1;
           return (
             <button
               key={review.id}
@@ -121,17 +122,33 @@ export function ReviewsSlider({ reviews, labels, dir, interval = 6500 }: Reviews
               tabIndex={selected ? 0 : -1}
               onClick={() => go(i)}
               className={cn(
-                'group relative flex shrink-0 items-center gap-3 overflow-hidden rounded-full p-1.5 text-start transition-colors duration-300 lg:rounded-[1.4rem] lg:p-3',
-                selected ? 'liquid-glass liquid-glass-light' : 'hover:bg-white/50',
+                'group relative flex shrink-0 items-center gap-3 overflow-hidden rounded-full p-1.5 text-start transition-[background-color,box-shadow] duration-300 lg:items-start lg:gap-4 lg:rounded-[1.4rem] lg:px-4 lg:py-3.5',
+                selected ? 'liquid-glass liquid-glass-light' : 'hover:bg-white/55',
               )}
             >
+              {/* Hairline between unselected rows (none next to the highlighted one) */}
+              {i > 0 && !selected && !neighbourSelected ? (
+                <span aria-hidden="true" className="absolute inset-x-5 top-0 hidden h-px bg-ink/10 lg:block" />
+              ) : null}
               <ReviewerAvatar
                 name={review.name}
                 className={cn('relative transition-opacity duration-300', !selected && 'opacity-60 ring-transparent group-hover:opacity-100')}
               />
-              <span className={cn('relative min-w-0 pe-3 lg:block', selected ? 'block' : 'hidden')}>
-                <span className="block truncate text-sm font-bold text-ink">{review.name}</span>
-                <span className="mt-0.5 hidden truncate text-xs text-ink-500 lg:block">{review.procedure}</span>
+              <span className={cn('relative min-w-0 pe-3 lg:block lg:flex-1 lg:pe-0', selected ? 'block' : 'hidden')}>
+                <span className="flex items-center gap-2.5">
+                  <span className="truncate text-sm font-bold text-ink">{review.name}</span>
+                  <MiniStars rating={review.rating} className="hidden shrink-0 lg:flex" />
+                </span>
+                {review.procedure ? <span className="mt-0.5 hidden truncate text-xs font-bold text-gold-ink lg:block">{review.procedure}</span> : null}
+                {/* A taste of the review itself — the full text is in the bubble */}
+                <span
+                  className={cn(
+                    'mt-1.5 hidden text-[0.82rem] leading-relaxed transition-colors duration-300 lg:line-clamp-2',
+                    selected ? 'text-ink-700' : 'text-ink-500 group-hover:text-ink-700',
+                  )}
+                >
+                  «{review.text}»
+                </span>
               </span>
               {selected && !reducedMotion ? (
                 <span
@@ -212,5 +229,16 @@ export function ReviewsSlider({ reviews, labels, dir, interval = 6500 }: Reviews
         </div>
       </div>
     </div>
+  );
+}
+
+/** Small decorative stars beside a name in the list (the bubble carries the accessible rating). */
+function MiniStars({ rating, className }: { rating: number; className?: string }) {
+  return (
+    <span aria-hidden="true" className={cn('items-center gap-px', className)}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} className={cn('size-3', i < rating ? 'fill-gold text-gold' : 'fill-transparent text-silver')} strokeWidth={1.5} />
+      ))}
+    </span>
   );
 }

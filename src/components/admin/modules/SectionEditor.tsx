@@ -253,7 +253,7 @@ function ItemField({
         folder={def.image?.folder ?? 'general'}
         aspect={def.image?.aspect ?? '4/3'}
         tracker={tracker}
-        className="w-full max-w-xs"
+        className={cn('w-full', def.image?.aspect === '3/4' ? 'max-w-60' : 'max-w-xs')}
       />
     );
   }

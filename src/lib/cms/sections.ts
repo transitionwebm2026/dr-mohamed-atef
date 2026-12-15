@@ -41,7 +41,7 @@ export interface ItemFieldDef {
   label: string;
   type: ItemFieldType;
   /** `image` fields only: upload folder + preview shape. */
-  image?: { folder: string; aspect: '4/3' | '1/1' | '16/9'; hint?: string };
+  image?: { folder: string; aspect: '4/3' | '1/1' | '16/9' | '3/4'; hint?: string };
 }
 
 export interface SectionDef {
@@ -383,11 +383,18 @@ export const SECTIONS: SectionDef[] = [
     items: {
       label: 'الشهادات',
       itemLabel: 'شهادة',
+      hint: 'الترتيب هنا هو ترتيب ظهورها في الموقع. صورة الشهادة اختيارية — بدونها يظهر الكارد بالأيقونة، ومعها يقدر الزائر يضغط عليها ويشوفها كاملة.',
       fields: [
+        {
+          key: 'image',
+          label: 'صورة الشهادة (سكان)',
+          type: 'image',
+          image: { folder: 'certificates', aspect: '3/4', hint: 'صورة طولية واضحة للشهادة كاملة، مستقيمة ومقصوصة على حدود الورقة.' },
+        },
         { key: 'title', label: 'اسم الشهادة / العضوية', type: 'text' },
         { key: 'issuer', label: 'الجهة المانحة', type: 'text' },
-        { key: 'badge', label: 'الشارة (مدينة / دولة / سنة)', type: 'text' },
-        { key: 'icon', label: 'الأيقونة', type: 'icon' },
+        { key: 'badge', label: 'الشارة (سنة / مدينة / دولة)', type: 'text' },
+        { key: 'icon', label: 'الأيقونة (تظهر لو مفيش صورة)', type: 'icon' },
       ],
     },
     defaults: () =>
@@ -403,6 +410,7 @@ export const SECTIONS: SectionDef[] = [
             badge_ar: c.badge.ar,
             badge_en: c.badge.en,
             icon: c.icon,
+            image: c.image ?? '',
           })),
         },
       ),

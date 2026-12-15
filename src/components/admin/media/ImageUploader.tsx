@@ -10,13 +10,14 @@ import { DropZone, UploadProgress } from './DropZone';
 import type { MediaTracker } from './useMediaTracker';
 import { useUpload } from './useUpload';
 
-export type Aspect = '16/9' | '9/16' | '1/1' | '4/5' | '21/9' | '4/3' | '3/1';
+export type Aspect = '16/9' | '9/16' | '1/1' | '4/5' | '3/4' | '21/9' | '4/3' | '3/1';
 
 const aspectClass: Record<Aspect, string> = {
   '16/9': 'aspect-video',
   '9/16': 'aspect-[9/16]',
   '1/1': 'aspect-square',
   '4/5': 'aspect-[4/5]',
+  '3/4': 'aspect-[3/4]',
   '21/9': 'aspect-[21/9]',
   '4/3': 'aspect-[4/3]',
   '3/1': 'aspect-[3/1]',
@@ -61,6 +62,8 @@ export function ImageUploader({
   const confirm = useConfirm();
   const preview = value || builtIn || '';
   const usingBuiltIn = !value && Boolean(builtIn);
+  // A picture that ships with the website (e.g. /images/…), not an upload: removing it deletes nothing
+  const siteFile = value.startsWith('/');
 
   const pick = async (file: File) => {
     const url = await upload(file, value || undefined);
@@ -70,7 +73,11 @@ export function ImageUploader({
   const remove = async () => {
     const ok = await confirm({
       title: 'إزالة الصورة؟',
-      message: builtIn ? 'سيعود الموقع لعرض الصورة الافتراضية بعد الحفظ.' : 'سيتم حذف الصورة من التخزين بعد الحفظ.',
+      message: builtIn
+        ? 'سيعود الموقع لعرض الصورة الافتراضية بعد الحفظ.'
+        : siteFile
+          ? 'ستختفي الصورة من الموقع بعد الحفظ.'
+          : 'سيتم حذف الصورة من التخزين بعد الحفظ.',
       confirmLabel: 'نعم، أزل الصورة',
     });
     if (!ok) return;
@@ -85,7 +92,13 @@ export function ImageUploader({
           {label}
           {required ? <span className="ms-1 text-red-600">*</span> : null}
         </span>
-        {usingBuiltIn ? <Badge>الصورة الافتراضية للموقع</Badge> : value ? <Badge tone="green">صورة مرفوعة</Badge> : null}
+        {usingBuiltIn ? (
+          <Badge>الصورة الافتراضية للموقع</Badge>
+        ) : siteFile ? (
+          <Badge>صورة الموقع الأصلية</Badge>
+        ) : value ? (
+          <Badge tone="green">صورة مرفوعة</Badge>
+        ) : null}
       </div>
 
       <DropZone accept={MEDIA_RULES.image.accept} disabled={uploading} onFile={pick} label={typeof label === 'string' ? label : 'الصورة'} className="rounded-2xl">

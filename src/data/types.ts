@@ -151,6 +151,8 @@ export interface Certification {
   issuer: Localized;
   /** Short label shown in the corner pill (city / country / year). */
   badge: Localized;
+  /** Scan of the certificate itself (portrait). Without one the card shows the icon instead. */
+  image?: string;
 }
 
 export interface Clinic {

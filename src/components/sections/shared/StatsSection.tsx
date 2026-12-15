@@ -78,17 +78,17 @@ export function StatsSection({ lang, stats: builtIn, variant = 'band', title, de
   );
 }
 
-const ORDER = ['patients', 'surgeries', 'years', 'satisfaction', 'oncology', 'conferences'];
+const ORDER = ['patients', 'surgeries', 'years'];
 const bentoOrder = (id: string) => {
   const i = ORDER.indexOf(id);
   return i === -1 ? ORDER.length : i;
 };
 
+// Three figures: the lead tile fills one half, the other two stack beside it
 const tileSpan: Record<string, string> = {
   patients: 'col-span-2 lg:row-span-2',
-  satisfaction: 'col-span-2',
-  oncology: 'lg:col-span-2',
-  conferences: 'lg:col-span-2',
+  surgeries: 'lg:col-span-2',
+  years: 'lg:col-span-2',
 };
 
 function BentoTile({ stat, lang, delay }: { stat: Stat; lang: Locale; delay: number }) {

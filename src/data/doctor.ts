@@ -51,30 +51,6 @@ export const homeStats: Stat[] = [
   },
 ];
 
-export const aboutStats: Stat[] = [
-  ...homeStats,
-  {
-    id: 'oncology',
-    value: 3000,
-    prefix: '+',
-    icon: 'oncology',
-    label: { ar: 'جراحة أورام', en: 'Oncology Surgeries' },
-  },
-  {
-    id: 'satisfaction',
-    value: 98,
-    suffix: '%',
-    icon: 'satisfaction',
-    label: { ar: 'نسبة رضا المرضى', en: 'Patient Satisfaction' },
-  },
-  {
-    id: 'conferences',
-    value: 40,
-    prefix: '+',
-    icon: 'conferences',
-    label: { ar: 'مؤتمر ومحاضرة علمية', en: 'Conferences & Lectures' },
-  },
-];
 
 export const timeline: TimelineItem[] = [
   {
@@ -129,13 +105,31 @@ export const timeline: TimelineItem[] = [
   },
 ];
 
+/** The first three carry a scan of the certificate; the rest show their icon. */
 export const certifications: Certification[] = [
+  {
+    id: 'mrcs',
+    icon: 'membership',
+    title: { ar: 'عضوية الكلية الملكية للجراحين بإنجلترا (MRCS)', en: 'Membership of the Royal College of Surgeons of England (MRCS)' },
+    issuer: { ar: 'الكلية الملكية للجراحين – إنجلترا', en: 'The Royal College of Surgeons of England' },
+    badge: { ar: '2024', en: '2024' },
+    image: '/images/doctor/certificate-mrcs.webp',
+  },
   {
     id: 'md',
     icon: 'degree',
     title: { ar: 'دكتوراه جراحة الأورام', en: 'MD in Surgical Oncology' },
-    issuer: { ar: 'جامعة القاهرة', en: 'Cairo University' },
-    badge: { ar: 'القاهرة', en: 'Cairo' },
+    issuer: { ar: 'المعهد القومي للأورام – جامعة القاهرة', en: 'National Cancer Institute – Cairo University' },
+    badge: { ar: '2018', en: '2018' },
+    image: '/images/doctor/certificate-md-oncology.webp',
+  },
+  {
+    id: 'mbbch',
+    icon: 'degree',
+    title: { ar: 'بكالوريوس الطب والجراحة', en: 'Bachelor of Medicine & Surgery (MBBCh)' },
+    issuer: { ar: 'كلية الطب – جامعة القاهرة', en: 'Faculty of Medicine – Cairo University' },
+    badge: { ar: '2006', en: '2006' },
+    image: '/images/doctor/certificate-mbbch.webp',
   },
   {
     id: 'nci',
@@ -150,13 +144,6 @@ export const certifications: Certification[] = [
     title: { ar: 'استشاري أول جراحة الأورام والجراحة العامة', en: 'Senior Consultant, Surgical Oncology & General Surgery' },
     issuer: { ar: 'مصر', en: 'Egypt' },
     badge: { ar: 'مصر', en: 'Egypt' },
-  },
-  {
-    id: 'rcs',
-    icon: 'membership',
-    title: { ar: 'عضو الكلية الملكية البريطانية للجراحين', en: 'Member of the Royal College of Surgeons' },
-    issuer: { ar: 'لندن – المملكة المتحدة', en: 'London, United Kingdom' },
-    badge: { ar: 'لندن', en: 'London' },
   },
   {
     id: 'esso',

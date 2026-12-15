@@ -4,7 +4,7 @@ import { resolveLocale, type LangParams } from '@/i18n/server';
 import { getDictionary } from '@/dictionaries';
 import { videoChannel } from '@/config/site';
 import { doctorPortrait, heroImages } from '@/data/media';
-import { aboutStats } from '@/data/doctor';
+import { homeStats } from '@/data/doctor';
 import { departments } from '@/data/services';
 import { promoVideo } from '@/data/videos';
 import { buildPageMetadata } from '@/lib/seo';
@@ -75,7 +75,7 @@ export default async function AboutPage({ params }: LangParams) {
       <Certifications lang={lang} dict={dict} />
       <StatsSection
         lang={lang}
-        stats={aboutStats}
+        stats={homeStats}
         variant="cards"
         cms="about_achievements"
         title={dict.about.achievements.title}
