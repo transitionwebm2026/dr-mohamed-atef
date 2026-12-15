@@ -68,15 +68,6 @@ export function Expertise({ copy, servicesHref, departments: builtIn }: Expertis
                   {s.title}
                 </h3>
                 <p className="mt-2 text-sm leading-loose text-ink-700 [transform:translateZ(20px)]">{s.short}</p>
-                {s.tags.length > 0 ? (
-                  <ul className="mt-auto flex flex-wrap gap-2 pt-6 [transform:translateZ(28px)]">
-                    {s.tags.map((tag) => (
-                      <li key={tag} className="rounded-full bg-white/70 px-3 py-1.5 text-xs font-bold text-ink-700 ring-1 ring-white">
-                        {tag}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
               </GlassCard>
             </li>
           ))}

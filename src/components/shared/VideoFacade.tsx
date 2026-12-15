@@ -100,18 +100,37 @@ export function VideoFacade({
     );
   }
 
+  // Portrait reels: the caption plate sits over the bottom fifth, where reel covers usually put
+  // their headline. Shrink the cover from its top edge so that text rises clear of the plate
+  // (the logo near the top barely moves, so the arch's curve doesn't clip it); a blurred copy of
+  // the same cover fills the margin around it.
+  const lifted = portrait && showMeta;
+
   const inner = (
     <>
-      <img
-        src={video.thumbnail}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        sizes={sizes}
-        width={portrait ? 540 : 1280}
-        height={portrait ? 960 : 720}
-        className="absolute inset-0 -z-10 size-full object-cover transition duration-700 ease-out group-hover:scale-105"
-      />
+      {lifted ? (
+        <img
+          src={video.thumbnail}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          sizes={sizes}
+          className="absolute inset-0 -z-10 size-full scale-125 object-cover opacity-60 blur-2xl"
+        />
+      ) : null}
+      <span className={cn('absolute inset-0 -z-10 overflow-hidden', lifted && 'arch origin-top scale-[0.86]')}>
+        <img
+          src={video.thumbnail}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          sizes={sizes}
+          width={portrait ? 540 : 1280}
+          height={portrait ? 960 : 720}
+          className="absolute inset-0 size-full object-cover transition duration-700 ease-out group-hover:scale-105"
+        />
+      </span>
       <span
         aria-hidden="true"
         className={cn(
