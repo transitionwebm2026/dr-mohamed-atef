@@ -4,8 +4,9 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { BadgeCheck, CalendarDays, CircleAlert, Clock, Lightbulb } from 'lucide-react';
 import { t } from '@/lib/format';
 import { useCms } from '@/lib/cms/CmsProvider';
-import { useContact } from '@/lib/cms/hooks';
+import { useContact, useSection } from '@/lib/cms/hooks';
 import { useArticleCardMapper, useArticleRows } from '@/lib/cms/live';
+import { plain } from '@/lib/cms/text';
 import { isSupabaseConfigured } from '@/lib/supabase/env';
 import { articleFromRow, type ArticleCardLabels, type ArticleCardView } from '@/lib/cms/views';
 import type { Article } from '@/data/types';
@@ -129,6 +130,23 @@ export function ArticleText({ field, fallback }: { field: 'title' | 'excerpt'; f
   if (article) return <>{article[field][lang]}</>;
   if (field === 'title') return <>{status === 'missing' ? labels.notFound : (fallback ?? labels.loading)}</>;
   return <>{fallback ?? ''}</>;
+}
+
+/** Author-rail photo — the doctor's real portrait, shared with the home page ("home_intro"). */
+export function ArticleAuthorPhoto({ fallback }: { fallback: string }) {
+  const section = useSection('home_intro');
+  const src = plain(section, 'image_url') ?? fallback;
+  return (
+    <img
+      src={src}
+      alt=""
+      width={96}
+      height={96}
+      loading="lazy"
+      decoding="async"
+      className="arch h-20 w-16 shrink-0 object-cover object-top [--arch-top:40%]"
+    />
+  );
 }
 
 export function ArticleHeroMeta() {

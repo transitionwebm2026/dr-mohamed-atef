@@ -39,6 +39,11 @@ interface UnifiedHeroProps {
    * line (subtitle), the paragraph (body), both button labels and the photo.
    */
   cms?: string;
+  /**
+   * page_sections key to use for the photo only (text stays as given), e.g. an article page that
+   * borrows the home hero's photo while keeping its own dynamic title/subtitle. Defaults to `cms`.
+   */
+  imageCms?: string;
 }
 
 /**
@@ -59,6 +64,7 @@ export function UnifiedHero({
   children,
   compact = false,
   cms,
+  imageCms,
 }: UnifiedHeroProps) {
   // Social icons + phone are anchored to the bottom corner of EVERY page hero
   const dict = getDictionary(lang);
@@ -82,7 +88,7 @@ export function UnifiedHero({
 
   return (
     <section className="relative isolate flex min-h-[85svh] overflow-hidden bg-ink text-white lg:min-h-svh">
-      <HeroPicture cms={cms} desktop={image.desktop} mobile={image.mobile} alt={image.alt[lang]} />
+      <HeroPicture cms={imageCms ?? cms} desktop={image.desktop} mobile={image.mobile} alt={image.alt[lang]} />
 
       {/* Overall tonal veil keeps the clinical backdrop on-brand */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink/25" />

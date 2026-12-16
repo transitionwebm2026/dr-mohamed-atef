@@ -19,6 +19,7 @@ import { headingClass } from '@/components/shared/SectionHeading';
 import { PageCtaBanner } from '@/components/sections/shared/PageCtaBanner';
 import {
   ArticleContent,
+  ArticleAuthorPhoto,
   ArticleHeroMeta,
   ArticleLiveProvider,
   ArticleRelated,
@@ -107,6 +108,7 @@ export default async function ArticlePage({ params }: ArticleParams) {
       <UnifiedHero
         lang={lang}
         image={heroImages.articles}
+        imageCms="hero_home"
         title={<ArticleText field="title" />}
         subtitle={<ArticleText field="excerpt" />}
         breadcrumbs={[...crumbs.items.slice(0, 2), { label: <ArticleText field="title" /> }]}
@@ -134,15 +136,7 @@ export default async function ArticlePage({ params }: ArticleParams) {
             {/* Author rail — dark panel with an arched portrait */}
             <div className="rounded-[1.75rem] bg-ink p-7 text-white lg:sticky lg:top-28">
               <div className="flex items-center gap-4">
-                <img
-                  src={doctorPortrait.src}
-                  alt=""
-                  width={96}
-                  height={96}
-                  loading="lazy"
-                  decoding="async"
-                  className="arch h-20 w-16 shrink-0 object-cover object-top [--arch-top:40%]"
-                />
+                <ArticleAuthorPhoto fallback={doctorPortrait.src} />
                 <div>
                   <p className="font-display text-lg font-semibold">{doctor.name[lang]}</p>
                   <p className="mt-1 text-sm leading-relaxed text-gold">{doctor.title[lang]}</p>
