@@ -28,7 +28,10 @@ export function HeroPicture({ cms, desktop, mobile, alt }: HeroPictureProps) {
   const targetDesktop = liveDesktop ?? desktop;
   const targetMobile = liveMobile ?? liveDesktop ?? mobile;
 
-  const [shown, setShown] = useState({ desktop, mobile });
+  // Start from whatever is already known on this very first render (the CMS snapshot baked into
+  // the static HTML, when it has this photo) — only a photo that arrives *later*, from the live
+  // Supabase fetch, needs the preload-then-crossfade treatment below.
+  const [shown, setShown] = useState({ desktop: targetDesktop, mobile: targetMobile });
   const builtIn = shown.desktop === desktop && shown.mobile === mobile;
 
   useEffect(() => {
