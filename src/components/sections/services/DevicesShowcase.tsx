@@ -151,9 +151,9 @@ export function DevicesShowcase({ lang, copy }: { lang: Locale; copy: DevicesCop
           <SectionHeading id="devices-title" cms="services_devices" title={copy.title} description={copy.description} />
         </Reveal>
 
-        <ul className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4 lg:gap-y-10">
+        <ul className="mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-12">
           {devices.map((device, i) => (
-            <Reveal as="li" variant="zoom" key={`${i}-${device.title}`} delay={(i % 4) * 0.06}>
+            <Reveal as="li" variant="zoom" key={`${i}-${device.title}`} delay={(i % 3) * 0.08}>
               <button
                 type="button"
                 onClick={() => setOpenIndex(i)}
