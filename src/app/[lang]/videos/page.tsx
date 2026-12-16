@@ -72,6 +72,7 @@ export default async function VideosPage({ params }: LangParams) {
                 empty: copy.empty,
                 play: dict.common.playVideo,
                 fallback: dict.common.openOnYoutube,
+                close: dict.common.close,
               }}
             />
           </Reveal>

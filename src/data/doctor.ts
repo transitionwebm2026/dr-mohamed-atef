@@ -31,14 +31,14 @@ export const homeStats: Stat[] = [
   {
     id: 'patients',
     value: 10000,
-    prefix: '+',
+    suffix: '%',
     icon: 'patients',
     label: { ar: 'مريض تمت متابعته وعلاجه', en: 'Patients Treated' },
   },
   {
     id: 'surgeries',
     value: 5000,
-    prefix: '+',
+    suffix: '%',
     icon: 'surgeries',
     label: { ar: 'جراحة ناجحة', en: 'Successful Surgeries' },
   },

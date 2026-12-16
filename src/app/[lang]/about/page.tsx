@@ -65,7 +65,7 @@ export default async function AboutPage({ params }: LangParams) {
         title={dict.about.promo.title}
         video={videoView(promoVideo, lang, 'horizontal')}
         channelHref={videoChannel}
-        labels={{ play: dict.common.playVideo, fallback: dict.common.openOnYoutube }}
+        labels={{ play: dict.common.playVideo, fallback: dict.common.openOnYoutube, close: dict.common.close }}
       />
       <Expertise
         copy={dict.about.expertise}

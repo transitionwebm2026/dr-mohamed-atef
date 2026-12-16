@@ -74,7 +74,6 @@ export default async function HomePage({ params }: LangParams) {
         video={{
           title: introVideo.title[lang],
           duration: introVideo.duration,
-          href: introVideo.youtubeId ? `https://www.youtube.com/watch?v=${introVideo.youtubeId}` : videoChannel,
         }}
         openLabel={dict.common.openOnYoutube}
       />
@@ -105,7 +104,7 @@ export default async function HomePage({ params }: LangParams) {
         videosHref={localizedPath(lang, routes.videos)}
         videos={shortVideos.slice(0, 3).map((v) => videoView(v, lang))}
         channelHref={videoChannel}
-        labels={{ play: dict.common.playVideo, fallback: dict.common.openOnYoutube }}
+        labels={{ play: dict.common.playVideo, fallback: dict.common.openOnYoutube, close: dict.common.close }}
       />
       <ArticlesSection
         copy={{ ...dict.home.articles, viewAll: dict.common.viewAllArticles, read: dict.common.readArticle }}

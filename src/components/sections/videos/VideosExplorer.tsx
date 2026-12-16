@@ -15,7 +15,7 @@ interface VideosExplorerProps {
   categories: { key: string; label: string }[];
   fallbackHref: string;
   /** `play` / `fallback` are "{title}" templates. */
-  labels: { all: string; filter: string; empty: string; play: string; fallback: string };
+  labels: { all: string; filter: string; empty: string; play: string; fallback: string; close: string };
 }
 
 /**
@@ -47,6 +47,7 @@ export function VideosExplorer({ videos: builtIn, categories: builtInCategories,
       playLabel={t(labels.play, { title: video.title })}
       fallbackHref={fallbackHref}
       fallbackLabel={t(labels.fallback, { title: video.title })}
+      closeLabel={labels.close}
       sizes={sizes}
     />
   );

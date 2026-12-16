@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { preconnect } from 'react-dom';
 import { Alexandria, Almarai } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { isLocale, localeMeta, locales } from '@/i18n/config';
 import { getDictionary } from '@/dictionaries';
 import { siteConfig } from '@/config/site';
 import { siteSchema } from '@/lib/schema';
+import { SUPABASE_URL, isSupabaseConfigured } from '@/lib/supabase/env';
 import { CmsProvider } from '@/lib/cms/CmsProvider';
 import { clinics } from '@/data/clinics';
 import { departments } from '@/data/services';
@@ -83,6 +85,11 @@ export default async function LocaleLayout({
 }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+
+  // Warm the connection to Supabase as early as possible — the CMS bundle (and any live
+  // hero/section photo) starts downloading the moment the client hydrates, not after a fresh
+  // DNS + TLS handshake.
+  if (isSupabaseConfigured) preconnect(SUPABASE_URL);
 
   const dict = getDictionary(lang);
   const navLabels: NavbarLabels = {

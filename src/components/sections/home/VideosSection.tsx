@@ -20,7 +20,7 @@ interface VideosSectionProps {
   videos: VideoView[];
   channelHref: string;
   /** "Play video: {title}" / "Watch on our page: {title}" templates. */
-  labels: { play: string; fallback: string };
+  labels: { play: string; fallback: string; close: string };
 }
 
 /** Three arched 9:16 reels — CMS: vertical videos flagged "عرض في الرئيسية" + page_sections "home_videos". */
@@ -73,6 +73,7 @@ export function VideosSection({ copy, videosHref, videos: builtIn, channelHref, 
                   playLabel={t(labels.play, { title: video.title })}
                   fallbackHref={channelHref}
                   fallbackLabel={t(labels.fallback, { title: video.title })}
+                  closeLabel={labels.close}
                   className="shadow-[0_40px_70px_-35px_rgb(58_58_56/0.6)]"
                   sizes="(min-width: 768px) 30vw, 19rem"
                 />

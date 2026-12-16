@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { GraduationCap, Hospital, Play, Stethoscope, type LucideIcon } from 'lucide-react';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/dictionaries';
@@ -8,7 +9,6 @@ import { t } from '@/lib/format';
 import { useSection } from '@/lib/cms/hooks';
 import { useLiveStats } from '@/lib/cms/live';
 import { plain, tx, txList, txParagraphs } from '@/lib/cms/text';
-import { sectionVideoHref } from '@/lib/cms/views';
 import { localizedPath, routes } from '@/lib/routes';
 import { formatNumber } from '@/lib/utils';
 import { ButtonLink } from '@/components/shared/ButtonLink';
@@ -16,6 +16,7 @@ import { LogoMark } from '@/components/shared/Logo';
 import { Reveal } from '@/components/shared/Reveal';
 import { RingIcon } from '@/components/shared/RingIcon';
 import { headingClass } from '@/components/shared/SectionHeading';
+import { PROMO_VIDEO_ANCHOR } from '@/components/sections/about/PromoVideo';
 
 const credentialIcons: LucideIcon[] = [Stethoscope, GraduationCap, Hospital];
 
@@ -28,7 +29,7 @@ interface IntroSectionProps {
   portrait: { src: string; width: number; height: number; alt: string };
   /** The "years" counter shown in the gold seal. */
   years?: Stat;
-  video: { title: string; duration: string; href: string };
+  video: { title: string; duration: string };
   /** "Watch on our page: {title}" template. */
   openLabel: string;
 }
@@ -47,7 +48,7 @@ export function IntroSection({ lang, copy, portrait, years: yearsStat, video, op
   const paragraphs = txParagraphs(section, 'body', lang) ?? copy.paragraphs;
   const points = txList(section?.extra_json, 'list', lang) ?? copy.points;
   const portraitSrc = plain(section, 'image_url') ?? portrait.src;
-  const videoHref = sectionVideoHref(section?.extra_json) ?? video.href;
+  const videoHref = `${localizedPath(lang, routes.about)}#${PROMO_VIDEO_ANCHOR}`;
 
   return (
     <section className="section-y bg-white">
@@ -108,10 +109,8 @@ export function IntroSection({ lang, copy, portrait, years: yearsStat, video, op
 
             {/* Satellite · intro film (bottom of the orbit) */}
             <Reveal variant="zoom" delay={0.65} className={`${satellite} start-1/2 top-[97%]`}>
-              <a
+              <Link
                 href={videoHref}
-                target="_blank"
-                rel="noopener noreferrer"
                 aria-label={t(openLabel, { title: video.title })}
                 className="group flex items-center gap-2 rounded-full bg-ink py-1 ps-1 pe-3.5 text-white shadow-float transition-colors duration-300 hover:bg-ink-800 sm:gap-3 sm:py-1.5 sm:ps-1.5 sm:pe-5"
               >
@@ -125,7 +124,7 @@ export function IntroSection({ lang, copy, portrait, years: yearsStat, video, op
                     {video.duration}
                   </span>
                 ) : null}
-              </a>
+              </Link>
             </Reveal>
           </div>
         </Reveal>

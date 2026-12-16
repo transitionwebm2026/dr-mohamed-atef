@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { preconnect } from 'react-dom';
-import { Play } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { createPortal, preconnect } from 'react-dom';
+import { AnimatePresence, m } from 'framer-motion';
+import { Play, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface FacadeVideo {
@@ -24,10 +25,14 @@ interface VideoFacadeProps {
   /** Used when the video has no YouTube ID yet (e.g. the channel URL). */
   fallbackHref: string;
   fallbackLabel: string;
+  /** Accessible label for the popup's close button. */
+  closeLabel: string;
   className?: string;
   /** Show the title/topic overlay on the thumbnail. */
   showMeta?: boolean;
   sizes?: string;
+  /** Start playing right away (e.g. arriving from a link that targets this video). */
+  autoPlay?: boolean;
 }
 
 const aspectClass = {
@@ -36,10 +41,17 @@ const aspectClass = {
   cinema: 'aspect-video md:aspect-[21/9]',
 } as const;
 
+/** Modal player panel size — portrait reels get a tall, narrow panel instead of a wide one. */
+const modalPanelClass = {
+  landscape: 'aspect-video w-full max-w-4xl rounded-2xl',
+  cinema: 'aspect-video w-full max-w-6xl rounded-2xl',
+  portrait: 'aspect-[9/16] h-[min(85vh,160vw)] max-h-[85vh] w-auto max-w-[92vw] rounded-[1.75rem]',
+} as const;
+
 /**
- * Lightweight video facade: renders only a static thumbnail + play button.
- * The YouTube iframe (or the uploaded MP4) is loaded after the user clicks, so video grids
- * add zero video bytes / third-party JS to the initial page load (protects LCP / TBT).
+ * Lightweight video facade: renders a static thumbnail + play button; clicking it opens the
+ * YouTube iframe (or the uploaded MP4) in a lightbox popup over the page, so video grids add
+ * zero video bytes / third-party JS to the initial page load (protects LCP / TBT).
  */
 export function VideoFacade({
   video,
@@ -47,14 +59,39 @@ export function VideoFacade({
   playLabel,
   fallbackHref,
   fallbackLabel,
+  closeLabel,
   className,
   showMeta = true,
   sizes,
+  autoPlay = false,
 }: VideoFacadeProps) {
   const [active, setActive] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const hasFile = Boolean(video.videoUrl);
   const hasVideo = hasFile || Boolean(video.youtubeId);
   const portrait = orientation === 'portrait';
+
+  useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (autoPlay && hasVideo) setActive(true);
+  }, [autoPlay, hasVideo]);
+
+  // While the popup is open: lock page scroll and let Escape close it.
+  useEffect(() => {
+    if (!active) return;
+    const { style } = document.body;
+    const previousOverflow = style.overflow;
+    style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActive(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [active]);
 
   const warmConnections = () => {
     if (hasFile) return;
@@ -69,36 +106,71 @@ export function VideoFacade({
     className,
   );
 
-  if (active && hasFile) {
-    return (
-      <div className={frame}>
-        <video
-          src={video.videoUrl}
-          poster={video.thumbnail}
-          title={video.title}
-          controls
-          autoPlay
-          playsInline
-          preload="metadata"
-          className="absolute inset-0 size-full bg-ink object-contain"
-        />
-      </div>
-    );
-  }
+  const player = hasFile ? (
+    <video
+      src={video.videoUrl}
+      poster={video.thumbnail}
+      title={video.title}
+      controls
+      autoPlay
+      playsInline
+      preload="metadata"
+      className="absolute inset-0 size-full bg-ink object-contain"
+    />
+  ) : (
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+      title={video.title}
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowFullScreen
+      className="absolute inset-0 size-full border-0"
+    />
+  );
 
-  if (active && hasVideo) {
-    return (
-      <div className={frame}>
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-          title={video.title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          className="absolute inset-0 size-full border-0"
-        />
-      </div>
-    );
-  }
+  const modal =
+    mounted && hasVideo
+      ? createPortal(
+          <AnimatePresence>
+            {active ? (
+              <m.div
+                role="dialog"
+                aria-modal="true"
+                aria-label={video.title}
+                className="fixed inset-0 z-[95] flex items-center justify-center p-4 sm:p-8"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+              >
+                <button
+                  type="button"
+                  aria-label={closeLabel}
+                  onClick={() => setActive(false)}
+                  className="absolute inset-0 bg-ink/90 backdrop-blur-md"
+                />
+                <m.div
+                  className={cn('relative overflow-hidden bg-ink shadow-2xl', modalPanelClass[orientation])}
+                  initial={{ opacity: 0, scale: 0.94, y: 16 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {player}
+                  <button
+                    type="button"
+                    onClick={() => setActive(false)}
+                    aria-label={closeLabel}
+                    className="absolute end-3 top-3 grid size-9 place-items-center rounded-full bg-ink/70 text-white ring-1 ring-white/20 backdrop-blur-sm transition-colors duration-200 hover:bg-gold hover:text-ink sm:size-10"
+                  >
+                    <X aria-hidden="true" className="size-5" />
+                  </button>
+                </m.div>
+              </m.div>
+            ) : null}
+          </AnimatePresence>,
+          document.body,
+        )
+      : null;
 
   // Portrait reels: the caption plate sits over the bottom fifth, where reel covers usually put
   // their headline. Shrink the cover from its top edge so that text rises clear of the plate
@@ -201,15 +273,18 @@ export function VideoFacade({
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => setActive(true)}
-      onPointerEnter={warmConnections}
-      onFocus={warmConnections}
-      aria-label={playLabel}
-      className={frame}
-    >
-      {inner}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => setActive(true)}
+        onPointerEnter={warmConnections}
+        onFocus={warmConnections}
+        aria-label={playLabel}
+        className={frame}
+      >
+        {inner}
+      </button>
+      {modal}
+    </>
   );
 }

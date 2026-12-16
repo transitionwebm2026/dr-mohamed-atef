@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { t } from '@/lib/format';
 import { useCms } from '@/lib/cms/CmsProvider';
 import { useSection } from '@/lib/cms/hooks';
@@ -11,11 +12,14 @@ import { Reveal } from '@/components/shared/Reveal';
 import { SectionHeading } from '@/components/shared/SectionHeading';
 import { VideoFacade } from '@/components/shared/VideoFacade';
 
+/** Anchor id other pages link to, to land here and autoplay (e.g. the home page's intro film). */
+export const PROMO_VIDEO_ANCHOR = 'intro-video';
+
 interface PromoVideoProps {
   title: string;
   video: VideoView;
   channelHref: string;
-  labels: { play: string; fallback: string };
+  labels: { play: string; fallback: string; close: string };
 }
 
 /**
@@ -26,9 +30,14 @@ export function PromoVideo({ title, video: builtIn, channelHref, labels }: Promo
   const { lang } = useCms();
   const section = useSection('about_promo');
   const video = sectionVideo(builtIn, section?.extra_json, tx(section, 'title', lang));
+  const [autoPlay, setAutoPlay] = useState(false);
+
+  useEffect(() => {
+    if (window.location.hash === `#${PROMO_VIDEO_ANCHOR}`) setAutoPlay(true);
+  }, []);
 
   return (
-    <section className="section-y bg-white">
+    <section id={PROMO_VIDEO_ANCHOR} className="section-y scroll-mt-24 bg-white">
       <GlassStage tone="light" layout="c" />
       <div className="container-x">
         <Reveal>
@@ -44,8 +53,10 @@ export function PromoVideo({ title, video: builtIn, channelHref, labels }: Promo
               playLabel={t(labels.play, { title: video.title })}
               fallbackHref={channelHref}
               fallbackLabel={t(labels.fallback, { title: video.title })}
+              closeLabel={labels.close}
               className="[transform:translateZ(24px)]"
               sizes="(min-width: 1024px) 64rem, 100vw"
+              autoPlay={autoPlay}
             />
           </GlassCard>
         </div>

@@ -239,14 +239,6 @@ export function sectionVideo(
   };
 }
 
-/** Where a section's film opens when linked (watch page / file), or undefined. */
-export function sectionVideoHref(extra: { video_url?: unknown; youtube_url?: unknown } | undefined): string | undefined {
-  const file = present(extra?.video_url) ? extra.video_url.trim() : '';
-  const yt = youtubeId(present(extra?.youtube_url) ? extra.youtube_url : file);
-  if (file && !youtubeId(file)) return file;
-  return yt ? `https://www.youtube.com/watch?v=${yt}` : undefined;
-}
-
 // ─── Articles ───────────────────────────────────────────────────────────────
 
 export interface ArticleCardView {
