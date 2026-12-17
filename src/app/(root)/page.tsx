@@ -1,15 +1,37 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import { defaultLocale } from '@/i18n/config';
+import { defaultLocale, localeMeta, otherLocale } from '@/i18n/config';
+import { getDictionary } from '@/dictionaries';
+import { ogImage } from '@/data/media';
 import { languageAlternates, localizedPath } from '@/lib/routes';
 
 const target = localizedPath(defaultLocale, '/');
+const dict = getDictionary(defaultLocale);
+const title = 'د. محمد عاطف | Dr. Mohamed Atef';
+const images = [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, alt: dict.meta.siteTitle }];
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: 'د. محمد عاطف | Dr. Mohamed Atef',
+  title,
+  description: dict.meta.siteDescription,
   robots: { index: false, follow: true },
   alternates: { canonical: target, languages: languageAlternates('/') },
+  openGraph: {
+    type: 'website',
+    url: target,
+    title,
+    description: dict.meta.siteDescription,
+    siteName: dict.meta.siteName,
+    locale: localeMeta[defaultLocale].ogLocale,
+    alternateLocale: [localeMeta[otherLocale(defaultLocale)].ogLocale],
+    images,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description: dict.meta.siteDescription,
+    images: images.map((i) => i.url),
+  },
 };
 
 /**
