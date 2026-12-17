@@ -15,8 +15,11 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: 'ar',
     dir: 'rtl',
     icons: [
-      { src: '/icon.png', sizes: '512x512', type: 'image/png' },
-      { src: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
+      { src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/apple-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
+      // Opaque background + artwork kept inside the safe zone, so Android/Chrome can mask it
+      // into a circle/squircle on the home screen without clipping it or showing a transparent gap.
+      { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };
 }

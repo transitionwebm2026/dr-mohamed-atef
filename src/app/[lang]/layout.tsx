@@ -66,6 +66,11 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       follow: true,
       googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
     },
+    // Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION (Search Console → HTML tag method) to emit
+    // <meta name="google-site-verification">. Leave unset if verifying by DNS record instead.
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+      : {}),
   };
 }
 
